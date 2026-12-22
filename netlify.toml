@@ -1,0 +1,56 @@
+# Netlify configuration for The Executive Retreat site
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# The site publishes the repo root, so keep server code and config from being served as static files.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/lib/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/db/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/drizzle.config.ts"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/sync-availability.js"
+  to = "/404"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/owner/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

@@ -1,0 +1,109 @@
+import type { Config } from "@netlify/functions";
+import { desc, eq } from "drizzle-orm";
+import { db } from "../../db/index.js";
+import { bookings, expenses, settings, type OwnerSettings } from "../../db/schema.js";
+import { checkPassword, clearCookie, isConfigured, isOwner, sessionCookie } from "../../lib/auth.js";
+import { computeMetrics, DEFAULT_SETTINGS, getSettings } from "../../lib/metrics.js";
+import { syncBookings } from "../../lib/sync.js";
+
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
+
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const cents = (v: unknown) => Math.round((Number(v) || 0) * 100);
+const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const SOURCES = ["direct", "airbnb", "vrbo", "other"];
+
+function bookingInput(b: Record<string, unknown>) {
+  if (!isDate(b.checkin) || !isDate(b.checkout) || b.checkout <= b.checkin) return null;
+  return {
+    source: SOURCES.includes(String(b.source)) ? String(b.source) : "other",
+    guestName: String(b.guestName || "").slice(0, 120),
+    guestEmail: String(b.guestEmail || "").toLowerCase().slice(0, 160),
+    checkin: b.checkin,
+    checkout: b.checkout,
+    nights: nightsBetween(b.checkin, b.checkout),
+    guests: Math.max(0, parseInt(String(b.guests || 0), 10) || 0),
+    grossCents: cents(b.gross),
+    taxCents: cents(b.tax),
+    feeCents: cents(b.fee),
+    status: b.status === "cancelled" ? "cancelled" : "confirmed",
+    notes: String(b.notes || "").slice(0, 1000),
+    bookedAt: isDate(b.bookedAt) ? new Date(b.bookedAt + "T12:00:00Z") : null,
+  };
+}
+
+export default async (req: Request) => {
+  const route = new URL(req.url).pathname.replace(/^\/api\/owner\/?/, "").split("/");
+  const [resource, idPart] = route;
+  const id = Number(idPart);
+
+  if (resource === "login" && req.method === "POST") {
+    if (!isConfigured()) return json({ error: "not_configured" }, 503);
+    const { password } = await req.json().catch(() => ({}));
+    if (!checkPassword(password)) return json({ error: "Incorrect password." }, 401);
+    return json({ ok: true }, 200, { "set-cookie": sessionCookie() });
+  }
+  if (resource === "logout") return json({ ok: true }, 200, { "set-cookie": clearCookie() });
+  if (resource === "session") return json({ configured: isConfigured(), owner: isOwner(req) });
+
+  if (!isOwner(req)) return json({ error: "unauthorized" }, 401);
+
+  if (resource === "metrics") {
+    const u = new URL(req.url);
+    const from = u.searchParams.get("from"), to = u.searchParams.get("to");
+    if (!isDate(from) || !isDate(to) || to <= from) return json({ error: "Invalid date range" }, 400);
+    return json(await computeMetrics(from, to));
+  }
+
+  if (resource === "sync" && req.method === "POST") return json(await syncBookings());
+
+  if (resource === "bookings") {
+    if (req.method === "GET") return json(await db.select().from(bookings).orderBy(desc(bookings.checkin)).limit(500));
+    if (req.method === "DELETE" && id) {
+      await db.delete(bookings).where(eq(bookings.id, id));
+      return json({ ok: true });
+    }
+    const input = bookingInput(await req.json().catch(() => ({})));
+    if (!input) return json({ error: "Check-in and check-out dates are required (check-out after check-in)." }, 400);
+    if (req.method === "POST") return json((await db.insert(bookings).values(input).returning())[0], 201);
+    if (req.method === "PUT" && id) return json((await db.update(bookings).set(input).where(eq(bookings.id, id)).returning())[0]);
+  }
+
+  if (resource === "expenses") {
+    if (req.method === "GET") return json(await db.select().from(expenses).orderBy(desc(expenses.spentOn)).limit(500));
+    if (req.method === "DELETE" && id) {
+      await db.delete(expenses).where(eq(expenses.id, id));
+      return json({ ok: true });
+    }
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      if (!isDate(b.spentOn) || !(Number(b.amount) > 0)) return json({ error: "Date and a positive amount are required." }, 400);
+      const [row] = await db
+        .insert(expenses)
+        .values({ spentOn: b.spentOn, category: String(b.category || "Other").slice(0, 60), description: String(b.description || "").slice(0, 300), amountCents: cents(b.amount) })
+        .returning();
+      return json(row, 201);
+    }
+  }
+
+  if (resource === "settings") {
+    if (req.method === "GET") return json(await getSettings());
+    if (req.method === "PUT") {
+      const b = await req.json().catch(() => ({}));
+      const current = await getSettings();
+      const data = Object.fromEntries(
+        (Object.keys(DEFAULT_SETTINGS) as (keyof OwnerSettings)[]).map((k) => [
+          k,
+          k in b && b[k] !== "" ? Math.max(0, Number(b[k]) || 0) : current[k],
+        ]),
+      ) as OwnerSettings;
+      await db.insert(settings).values({ id: 1, data }).onConflictDoUpdate({ target: settings.id, set: { data, updatedAt: new Date() } });
+      return json(data);
+    }
+  }
+
+  return json({ error: "Not found" }, 404);
+};
+
+export const config: Config = { path: ["/api/owner", "/api/owner/*"] };

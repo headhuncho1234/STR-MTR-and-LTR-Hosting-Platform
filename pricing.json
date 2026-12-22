@@ -1,0 +1,25 @@
+{
+  "_comment": "EDIT PRICING HERE. The website and the Stripe checkout both read this one file, so totals always match. weekendDays: 0=Sun ... 6=Sat. 'rules' win over weekend/base for any night in their date range (to = checkout, exclusive).",
+  "base": 189,
+  "weekend": 239,
+  "weekendDays": [5, 6],
+  "minNights": 3,
+  "guestsIncluded": 6,
+  "extraGuestFee": 25,
+  "maxGuests": 12,
+  "discounts": [
+    { "minNights": 7, "percent": 10, "label": "Weekly stay discount" },
+    { "minNights": 28, "percent": 18, "label": "Monthly stay discount" }
+  ],
+  "memberCode": "HILLSHIRE10",
+  "memberDiscountPercent": 10,
+  "cleaningFee": 0,
+  "serviceFeePct": 5,
+  "hotelExciseTaxPct": 8,
+  "salesTaxPct": 7,
+  "stateNightFee": 5,
+  "rules": [
+    { "from": "2026-11-24", "to": "2026-11-30", "nightly": 289, "label": "Thanksgiving" },
+    { "from": "2026-12-19", "to": "2027-01-02", "nightly": 329, "label": "Holidays" }
+  ]
+}
