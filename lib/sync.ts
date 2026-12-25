@@ -137,6 +137,7 @@ async function syncStripe() {
         taxCents: refunded >= s.amount_total ? 0 : tax,
         visitorId: md.visitor_id || null,
         status: refunded >= s.amount_total ? "cancelled" : "confirmed",
+        notes: [md.timed_offer === "applied" ? "10-minute offer (5% off) applied" : "", md.loyalty === "applied" ? "Loyalty reward (25% off) applied" : ""].filter(Boolean).join("; "),
         bookedAt: new Date(s.created * 1000),
       };
       const inserted = await db.insert(bookings).values(row).onConflictDoNothing().returning({ id: bookings.id });

@@ -9,305 +9,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+<link rel="stylesheet" href="assets/site.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
-<style>
-/* ============================================================
-   EDIT ME — quick settings are in the <script> CONFIG block
-   near the bottom of this file (name, rate, contact, Stripe link)
-   ============================================================ */
-:root{
-  --bg:#0d0d0f;
-  --bg-2:#141416;
-  --panel:#1a1a1d;
-  --line:#2a2a2e;
-  --text:#ece7df;
-  --muted:#9a938a;
-  --gold:#c9a96a;
-  --gold-dim:#a98d54;
-  --serif:'Cormorant Garamond',Georgia,serif;
-  --sans:'Inter',system-ui,sans-serif;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500}
-h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1}
-.btn{display:inline-block;font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;padding:16px 34px;border:1px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer;transition:.3s}
-.btn:hover{background:var(--gold);color:#0d0d0f}
-.btn-solid{background:var(--gold);color:#0d0d0f}
-.btn-solid:hover{background:var(--gold-dim);border-color:var(--gold-dim)}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:.4s;padding:22px 0}
-nav.scrolled{background:rgba(13,13,15,.92);backdrop-filter:blur(10px);padding:14px 0;border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between}
-.brand{font-family:var(--serif);font-size:22px;letter-spacing:.04em;color:var(--text)}
-.brand span{color:var(--gold)}
-.navlinks{display:flex;gap:34px;align-items:center}
-.navlinks a{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:.2s}
-.navlinks a:hover{color:var(--gold)}
-.navlinks .btn{padding:11px 22px}
-.burger{display:none;background:none;border:0;color:var(--text);font-size:24px;cursor:pointer}
-
-/* HERO */
-header.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:url('images/img09.jpg') center/cover no-repeat;transform:scale(1.05)}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,15,.72) 0%,rgba(13,13,15,.55) 40%,rgba(13,13,15,.9) 100%)}
-.hero-inner{position:relative;z-index:2;padding:120px 0 60px}
-.hero-inner .eyebrow{margin-bottom:26px}
-.hero h1{font-size:clamp(42px,7vw,88px);letter-spacing:.01em;margin-bottom:24px}
-.hero h1 em{font-style:italic;color:var(--gold)}
-.hero p.lede{font-size:clamp(17px,2vw,20px);max-width:560px;color:#d8d2c8;margin-bottom:40px}
-.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
-.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase;animation:float 2.4s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
-
-/* STATS */
-.stats{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:44px 24px}
-.stat{text-align:center}
-.stat .n{font-family:var(--serif);font-size:44px;color:var(--gold);line-height:1}
-.stat .l{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:10px}
-
-/* SECTION */
-section{padding:110px 0}
-.sec-head{max-width:680px;margin:0 auto 60px;text-align:center}
-.sec-head .eyebrow{display:block;margin-bottom:18px}
-.sec-head h2{font-size:clamp(32px,4.5vw,52px);margin-bottom:20px}
-.sec-head p{color:var(--muted);font-size:17px}
-
-/* ABOUT */
-.about{background:var(--bg)}
-.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
-.about-copy p{color:#c5bfb4;margin-bottom:20px;font-size:16.5px}
-.about-copy p:first-of-type::first-letter{font-family:var(--serif);font-size:58px;float:left;line-height:.8;padding:6px 14px 0 0;color:var(--gold)}
-.about-media{position:relative}
-.about-media img{width:100%;height:100%;object-fit:cover;border:1px solid var(--line)}
-.about-media .tag{position:absolute;bottom:-1px;right:-1px;background:var(--gold);color:#0d0d0f;padding:14px 22px;font-family:var(--serif);font-size:20px}
-
-/* AMENITIES */
-.amen{background:var(--bg-2);border-top:1px solid var(--line)}
-.amen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line);border:1px solid var(--line)}
-.amen-item{background:var(--bg-2);padding:34px 30px}
-.amen-item .ico{color:var(--gold);font-size:22px;margin-bottom:14px}
-.amen-item h3{font-size:22px;margin-bottom:8px}
-.amen-item p{color:var(--muted);font-size:14.5px}
-
-/* INSIDE / DETAILED CHECKLIST */
-.inside{background:var(--bg)}
-.inside-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border:1px solid var(--line)}
-.inside-col{background:var(--bg);padding:34px 28px}
-.inside-col h3{font-size:21px;margin-bottom:18px;color:var(--text)}
-.inside-col h3 span{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-family:var(--sans);margin-bottom:8px}
-.inside-col ul{list-style:none}
-.inside-col li{position:relative;padding:8px 0 8px 24px;color:#c5bfb4;font-size:14px;line-height:1.5;border-bottom:1px solid var(--line)}
-.inside-col li:last-child{border-bottom:0}
-.inside-col li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-size:13px}
-@media(max-width:900px){.inside-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.inside-grid{grid-template-columns:1fr}}
-
-/* GALLERY */
-.gallery{background:var(--bg)}
-.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
-.filters button{background:transparent;border:1px solid var(--line);color:var(--muted);font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:10px 20px;cursor:pointer;transition:.25s}
-.filters button:hover{border-color:var(--gold);color:var(--text)}
-.filters button.active{background:var(--gold);border-color:var(--gold);color:#0d0d0f}
-.grid{columns:3;column-gap:14px}
-.grid figure{break-inside:avoid;margin:0 0 14px;position:relative;cursor:pointer;overflow:hidden}
-.grid figure img{width:100%;transition:.5s;filter:saturate(.96)}
-.grid figure:hover img{transform:scale(1.06)}
-.grid figure::after{content:"View";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(13,13,15,.45);color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:12px;opacity:0;transition:.3s}
-.grid figure:hover::after{opacity:1}
-
-/* TIKTOK VIDEOS */
-.videos{background:var(--bg2);border-top:1px solid var(--line)}
-.vid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1180px;margin:0 auto}
-.vid-grid iframe{width:100%;height:720px;border:0;border-radius:10px;background:#000}
-.vid-follow{text-align:center;margin-top:34px}
-.vid-follow a{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:12px 26px;text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase;border-radius:2px}
-.vid-follow a:hover{background:var(--gold);color:#0d0d0f}
-
-/* LIGHTBOX */
-.lb{position:fixed;inset:0;background:rgba(8,8,10,.96);z-index:100;display:none;align-items:center;justify-content:center}
-.lb.open{display:flex}
-.lb img{max-width:90vw;max-height:86vh;border:1px solid var(--line)}
-.lb .x,.lb .nav-a{position:absolute;background:none;border:0;color:var(--text);cursor:pointer;font-size:34px;opacity:.7;transition:.2s}
-.lb .x:hover,.lb .nav-a:hover{opacity:1;color:var(--gold)}
-.lb .x{top:24px;right:30px}
-.lb .prev{left:24px;top:50%;transform:translateY(-50%);font-size:50px}
-.lb .next{right:24px;top:50%;transform:translateY(-50%);font-size:50px}
-.lb .count{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:12px;letter-spacing:.2em}
-
-/* REVIEWS */
-.reviews{background:var(--bg2);border-top:1px solid var(--line)}
-.rev-score{text-align:center;margin-bottom:42px}
-.rev-score .big{font-family:var(--serif);font-size:64px;color:var(--gold);line-height:1}
-.rev-score .big small{font-size:24px;color:var(--muted)}
-.rev-score .stars{color:var(--gold);letter-spacing:5px;font-size:18px;margin:10px 0}
-.rev-score .sub{color:var(--muted);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
-.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.rev{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:30px 32px;display:flex;flex-direction:column}
-.rev .stars{color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:14px}
-.rev p{color:#d8d2c8;font-size:15.5px;font-style:italic;margin-bottom:20px;line-height:1.7;flex:1}
-.rev .who{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--line);padding-top:14px}
-.rev .who .name{color:var(--text);font-family:var(--serif);font-size:19px}
-.rev .who .meta{color:var(--muted);font-size:12px;text-align:right;line-height:1.6}
-.rev .verified{color:var(--gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-@media(max-width:760px){.rev-grid{grid-template-columns:1fr}}
-
-/* TWO WAYS TO BOOK */
-.ways{background:var(--bg);border-top:1px solid var(--line)}
-.ways-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.way{border:1px solid var(--line);background:var(--panel);padding:44px 40px;display:flex;flex-direction:column}
-.way.featured{border-color:var(--gold);position:relative}
-.way .badge{position:absolute;top:-1px;right:-1px;background:var(--gold);color:#0d0d0f;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:7px 16px}
-.way .tag2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-.way h3{font-size:30px;margin-bottom:14px}
-.way > p{color:var(--muted);font-size:15px;margin-bottom:22px}
-.way ul{list-style:none;margin-bottom:30px}
-.way ul li{color:#c5bfb4;font-size:14.5px;padding:9px 0 9px 26px;position:relative;border-bottom:1px solid var(--line)}
-.way ul li::before{content:"✦";color:var(--gold);position:absolute;left:0}
-.way .foot-cta{margin-top:auto}
-.way .btn{width:100%;text-align:center}
-.plat-btns{display:flex;flex-direction:column;gap:12px;margin-top:auto}
-.plat-btn{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:15px 20px;color:var(--text);font-size:14px;letter-spacing:.04em;transition:.25s;background:var(--bg)}
-.plat-btn:hover{border-color:var(--gold);color:var(--gold)}
-.plat-btn .arw{color:var(--gold)}
-.plat-btn.disabled{opacity:.45;pointer-events:none}
-.plat-btn.disabled .arw{color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-.plat-name{display:flex;align-items:center;gap:12px;font-weight:500}
-.plat-dot{width:9px;height:9px;border-radius:50%;flex:none}
-
-/* STICKY RESERVE + BOOKING POP-UP */
-.stickybook{position:fixed;right:20px;bottom:20px;z-index:95;background:var(--gold);color:#0d0d0f;border:0;font-family:var(--sans);font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:16px 30px;border-radius:40px;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.55);transition:.25s}
-.stickybook:hover{background:var(--gold-dim)}
-.bmodal{position:fixed;inset:0;background:rgba(8,8,10,.92);z-index:110;display:none;align-items:flex-start;justify-content:center;padding:22px;overflow-y:auto}
-.bmodal.open{display:flex}
-.bmodal .bbox{max-width:460px;width:100%;margin:auto;position:relative}
-.bmodal .bclose{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;z-index:3;line-height:1}
-@media(max-width:560px){.stickybook{left:16px;right:16px;text-align:center}}
-
-/* MEMBERS CLUB */
-.members{background:var(--bg);border-top:1px solid var(--line)}
-.members-box{max-width:660px;margin:0 auto;text-align:center;background:var(--panel);border:1px solid var(--gold);border-radius:6px;padding:42px 40px}
-.members-box .perks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:0 0 26px;color:#c5bfb4;font-size:14px}
-.members-box .perks span::before{content:"✦";color:var(--gold);margin-right:7px}
-.mform{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.mform input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:14px 16px;font-family:var(--sans);font-size:15px}
-.mform input:focus{outline:0;border-color:var(--gold)}
-.mform button{white-space:nowrap}
-.msuccess{display:none}
-.msuccess.show{display:block}
-.mform.hide{display:none}
-.mcode{font-family:var(--serif);font-size:34px;color:var(--gold);letter-spacing:.1em;margin:12px 0}
-
-/* RESERVATION AGREEMENT MODAL */
-.rmodal{position:fixed;inset:0;background:rgba(8,8,10,.92);z-index:120;display:none;align-items:center;justify-content:center;padding:20px}
-.rmodal.open{display:flex}
-.rmodal .box{background:var(--panel);border:1px solid var(--line);max-width:740px;width:100%;max-height:88vh;display:flex;flex-direction:column;border-radius:4px}
-.rmodal .rhead{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.rmodal .rhead h3{font-size:24px}
-.rmodal .rhead .x{background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
-.rmodal .rbody{overflow-y:auto;padding:22px 28px}
-.rmodal .rbody .lead{color:var(--muted);font-size:13px;margin-bottom:16px}
-.rmodal .rbody h4{color:var(--gold);font-size:14px;margin:16px 0 5px;font-weight:600}
-.rmodal .rbody p{color:#c9c3b8;font-size:13.5px;margin-bottom:8px;line-height:1.6}
-.rmodal .rbody strong{color:var(--text)}
-.rmodal .rfoot{padding:18px 28px;border-top:1px solid var(--line)}
-.rmodal .rfoot .agree{display:flex;gap:9px;align-items:flex-start;margin:0 0 14px;font-size:13px;color:var(--muted);cursor:pointer}
-.rmodal .rfoot .agree input{margin-top:2px;width:16px;height:16px;accent-color:var(--gold);flex:none;cursor:pointer}
-.rmodal .rfoot .btn{width:100%;text-align:center}
-.rmodal .rfoot .btn.disabled{opacity:.4;pointer-events:none}
-
-/* BOOKING */
-.book{background:var(--bg-2);border-top:1px solid var(--line)}
-.book-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-.book-copy h2{font-size:clamp(30px,4vw,46px);margin-bottom:20px}
-.book-copy p{color:var(--muted);margin-bottom:16px}
-.book-copy .price{font-family:var(--serif);font-size:40px;color:var(--gold);margin:26px 0 6px}
-.book-copy .price small{font-size:16px;color:var(--muted);font-family:var(--sans)}
-.perk{display:flex;gap:12px;align-items:center;color:#c5bfb4;font-size:15px;margin-bottom:10px}
-.perk::before{content:"✦";color:var(--gold)}
-.card{background:var(--panel);border:1px solid var(--line);padding:34px}
-.card h3{font-size:26px;margin-bottom:22px}
-.field{margin-bottom:18px}
-.field label{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-.field input,.field select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:13px 14px;font-family:var(--sans);font-size:15px}
-.field input:focus,.field select:focus{outline:0;border-color:var(--gold)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.summary{border-top:1px solid var(--line);margin-top:22px;padding-top:20px;font-size:14.5px;color:var(--muted)}
-.summary .line{display:flex;justify-content:space-between;margin-bottom:10px}
-.summary .total{display:flex;justify-content:space-between;color:var(--text);font-family:var(--serif);font-size:24px;padding-top:12px;border-top:1px solid var(--line)}
-.summary .total b{color:var(--gold);font-weight:500}
-.card .btn{width:100%;text-align:center;margin-top:22px}
-.btn-text{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;text-align:center;margin-top:12px;padding:15px 34px;border:1px solid var(--line);color:var(--text);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:.3s;background:transparent}
-.btn-text:hover{border-color:var(--gold);color:var(--gold)}
-.btn-text svg{width:16px;height:16px;fill:currentColor}
-.note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.6}
-.agree{display:flex;gap:9px;align-items:flex-start;margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.5;text-align:left;cursor:pointer}
-.agree input{margin-top:2px;width:16px;height:16px;accent-color:var(--gold);flex:none;cursor:pointer}
-.agree a{color:var(--gold);border-bottom:1px solid var(--gold-dim)}
-/* flatpickr dark luxury theme */
-.flatpickr-calendar{background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.flatpickr-calendar.arrowTop:before,.flatpickr-calendar.arrowTop:after{border-bottom-color:var(--panel)}
-.flatpickr-months,.flatpickr-weekdays,.flatpickr-weekday{background:var(--panel);color:var(--muted)}
-.flatpickr-month,.flatpickr-current-month,.flatpickr-monthDropdown-months{color:var(--text);fill:var(--text)}
-.flatpickr-prev-month,.flatpickr-next-month{fill:var(--gold)!important}
-.flatpickr-prev-month svg,.flatpickr-next-month svg{fill:var(--gold)}
-.flatpickr-day{color:var(--text);border-radius:2px}
-.flatpickr-day:hover{background:var(--bg);border-color:var(--line)}
-.flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange{background:var(--gold);border-color:var(--gold);color:#0d0d0f}
-.flatpickr-day.inRange{background:rgba(201,169,106,.16);border-color:transparent;box-shadow:none}
-.flatpickr-day.flatpickr-disabled,.flatpickr-day.prevMonthDay,.flatpickr-day.nextMonthDay{color:#4a4740;text-decoration:line-through;opacity:.5}
-.flatpickr-day.today{border-color:var(--gold-dim)}
-span.flatpickr-weekday{color:var(--gold)}
-.alt{text-align:center;margin-top:18px;font-size:13px}
-.alt a{color:var(--gold);border-bottom:1px solid var(--gold-dim)}
-
-/* FOOTER */
-footer{background:var(--bg);border-top:1px solid var(--line);padding:70px 0 40px}
-.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:50px}
-.foot-brand{font-family:var(--serif);font-size:26px;margin-bottom:14px}
-.foot-brand span{color:var(--gold)}
-footer p{color:var(--muted);font-size:14.5px}
-.foot-col h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.foot-col a,.foot-col p{display:block;color:var(--muted);font-size:14.5px;margin-bottom:10px;transition:.2s}
-.foot-col a:hover{color:var(--text)}
-.copyr{border-top:1px solid var(--line);padding-top:26px;text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.05em}
-
-@media(max-width:900px){
-  .navlinks{display:none}
-  .burger{display:block}
-  .navlinks.show{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--bg-2);padding:24px;gap:20px;border-bottom:1px solid var(--line)}
-  .stats .wrap{grid-template-columns:repeat(2,1fr);gap:34px}
-  .about-grid,.book-grid,.foot-grid{grid-template-columns:1fr;gap:36px}
-  .amen-grid{grid-template-columns:1fr 1fr}
-  .grid{columns:2}
-  section{padding:80px 0}
-}
-@media(max-width:560px){
-  .amen-grid,.grid{columns:1;grid-template-columns:1fr}
-  .row2{grid-template-columns:1fr}
-}
-</style>
 </head>
 <body>
+<div class="topbar" id="topbar">
+  <div class="tb-clock" id="tbClock" aria-label="Current date and time"><span id="tbDate"></span> · <b id="tbTime"></b> <span class="tz" id="tbTz">ET</span></div>
+  <div class="tb-ticker" id="tbTicker" role="region" aria-label="Current offers">
+    <div class="tb-track"></div>
+    <button class="tb-x" id="promoX" aria-label="Dismiss offers">&times;</button>
+  </div>
+</div>
 
 <!-- NAV -->
 <nav id="nav">
   <div class="wrap">
-    <a href="#top" class="brand" id="brandName">The Executive <span>Retreat</span></a>
+    <a href="index.html" class="brand" id="brandName">The Executive <span>Retreat</span></a>
     <div class="navlinks" id="navlinks">
-      <a href="#about">The Home</a>
-      <a href="#amenities">Amenities</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#members">Club</a>
-      <a href="#stay">Book</a>
-      <a href="#" onclick="openBook();return false;" class="btn">Reserve</a>
+      <a href="index.html">Home</a>
+      <a href="the-home.html">The Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="club.html">Club</a>
+      <a href="book.html">Book</a>
+      <a href="login.html" id="navAccount">Sign in</a>
+      <a href="book.html?reserve=1" data-reserve class="btn">Reserve</a>
     </div>
     <button class="burger" id="burger">☰</button>
   </div>
@@ -317,23 +43,30 @@ footer p{color:var(--muted);font-size:14.5px}
 <header class="hero" id="top">
   <div class="hero-bg"></div>
   <div class="wrap hero-inner">
-    <span class="eyebrow">Presented by M&amp;M Stays · <span id="heroLoc">Your City</span></span>
+    <span class="eyebrow">Presented by M&amp;M Stays · <span id="heroLoc">Cartersville, GA</span></span>
     <h1>A quiet luxury<br><em>home base.</em></h1>
     <p class="lede">Your own private, terrace-level suite minutes from LakePoint Sports — four bedrooms that sleep twelve, a chef's kitchen, and a string-lit patio, with a separate entrance all your own.</p>
     <div class="hero-cta">
-      <a href="#" onclick="openBook();return false;" class="btn btn-solid">Check Availability</a>
-      <a href="#gallery" class="btn">View the Home</a>
+      <a href="book.html?reserve=1" data-reserve class="btn btn-solid">Check Availability</a>
+      <a href="gallery.html" class="btn">View the Home</a>
     </div>
   </div>
   <div class="scroll-hint">Scroll</div>
+  <div class="sbar" role="search" aria-label="Check availability">
+    <label class="sf"><span>Check-in</span><input type="date" data-f="ci" aria-label="Check-in date"></label>
+    <label class="sf"><span>Check-out</span><input type="date" data-f="co" aria-label="Check-out date"></label>
+    <label class="sf"><span>Guests</span><select data-f="g" aria-label="Guests"><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4" selected>4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option><option value="8">8 guests</option><option value="9">9 guests</option><option value="10">10 guests</option><option value="11">11 guests</option><option value="12">12 guests</option></select></label>
+    <button type="button" class="btn btn-solid" data-f="go">Check availability</button>
+    <div class="sbar-msg" aria-live="polite"></div>
+  </div>
 </header>
 
 <!-- STATS -->
 <div class="stats">
   <div class="wrap">
     <div class="stat"><div class="n">4</div><div class="l">Bedrooms</div></div>
-    <div class="stat"><div class="n" id="statBath">3</div><div class="l">Bathrooms</div></div>
-    <div class="stat"><div class="n" id="statSleeps">8</div><div class="l">Sleeps</div></div>
+    <div class="stat"><div class="n" id="statBath">2</div><div class="l">Bathrooms</div></div>
+    <div class="stat"><div class="n" id="statSleeps">12</div><div class="l">Sleeps</div></div>
     <div class="stat"><div class="n">2,000</div><div class="l">Sq Ft Private Space</div></div>
   </div>
 </div>
@@ -355,222 +88,15 @@ footer p{color:var(--muted);font-size:14.5px}
   </div>
 </section>
 
-<!-- AMENITIES -->
-<section class="amen" id="amenities">
+<!-- EXPLORE -->
+<section class="explore">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Every Detail Considered</span>
-      <h2>Appointed for the modern professional</h2>
-    </div>
-    <div class="amen-grid">
-      <div class="amen-item"><div class="ico">❖</div><h3>High-Speed Wi-Fi</h3><p>Reliable, fast connectivity throughout — built for video calls and deadlines.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Chef's Kitchen</h3><p>Samsung SmartThings range with Air Fry, LG InstaView fridge, and a marble prep space — fully stocked for quick breakfasts or elaborate dinners.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>500 Sq Ft Patio</h3><p>An expansive, string-lit outdoor space to unwind, take a call, or enjoy morning coffee under the trees.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Four Private Bedrooms</h3><p>Generously sized and restful, each with its own TV — ideal for teams, extended stays, and relocations.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Spa-Style Baths</h3><p>Marble showers, premium toiletries, and thoughtful touches in every bathroom.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Open-Concept Living</h3><p>High ceilings and abundant natural light create a sense of calm and space.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Coffee & Tea Bar</h3><p>A stocked barista station to start every morning right.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Complimentary Snack Cart</h3><p>Help yourself — chips, snacks, waters, juice, oat bites, and assorted candy, all on the house.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Keypad Self Check-In</h3><p>Secure, contactless entry that fits your schedule — arrive on your own time.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Quiet, Green Setting</h3><p>A peaceful sanctuary away from the noise, yet close to what you need.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Late 1 PM Checkout</h3><p>Extra time to sleep in — because we all <em>know</em> you could go for a couple more hours.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Sleeps Up to 12</h3><p>Four queen bedrooms plus two queen beds in the living area — room for the whole crew.</p></div>
-      <div class="amen-item"><div class="ico">❖</div><h3>Pet-Friendly</h3><p>Bring the pup or the cat — dogs and cats welcome with a small pet fee.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- IN THE HOME -->
-<section class="inside">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Every Comfort</span>
-      <h2>Fully equipped, down to the details</h2>
-      <p>Move-in ready and stocked for real living — cook, work, rest, and reset without missing a thing.</p>
-    </div>
-    <div class="inside-grid">
-      <div class="inside-col">
-        <h3><span>The Chef's Kitchen</span>Cook like you're home</h3>
-        <ul>
-          <li>Samsung SmartThings range, hood &amp; oven — with a built-in Air Fry function</li>
-          <li>Built-in center griddle on the cooktop — pancakes, eggs &amp; more</li>
-          <li>LG InstaView "knock-to-see-inside" refrigerator</li>
-          <li>Samsung smart dishwasher</li>
-          <li>Countertop air fryer, rice cooker &amp; blender</li>
-          <li>K-Cup and drip coffee makers</li>
-          <li>Fully stocked plates, bowls, cups, glasses &amp; cutlery</li>
-        </ul>
-      </div>
-      <div class="inside-col">
-        <h3><span>Entertainment &amp; Tech</span>Stream, work, connect</h3>
-        <ul>
-          <li>65" 4K Vizio smart TV in the living room</li>
-          <li>32" TV in every bedroom</li>
-          <li>High-speed Wi-Fi throughout the home</li>
-          <li>Google Nest smart thermostat</li>
-          <li>Samsung SmartThings smart-home controls</li>
-        </ul>
-      </div>
-      <div class="inside-col">
-        <h3><span>Rest &amp; Comfort</span>Settle right in</h3>
-        <ul>
-          <li>Four private bedrooms, each with its own TV</li>
-          <li>Fully stocked fresh linens &amp; towels</li>
-          <li>Generous closet and dresser space in every room</li>
-          <li>High ceilings and abundant natural light</li>
-        </ul>
-      </div>
-      <div class="inside-col">
-        <h3><span>Laundry &amp; Access</span>Stay a while</h3>
-        <ul>
-          <li>Samsung SmartThings washing machine</li>
-          <li>Maytag dryer</li>
-          <li>Keypad self check-in — arrive on your schedule</li>
-          <li>500 sq ft string-lit private patio</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- GALLERY -->
-<section class="gallery" id="gallery">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Gallery</span>
-      <h2>Step inside</h2>
-      <p>A closer look at the spaces you'll call home.</p>
-    </div>
-    <div class="filters" id="filters">
-      <button class="active" data-f="all">All</button>
-      <button data-f="living">Living</button>
-      <button data-f="kitchen">Kitchen &amp; Dining</button>
-      <button data-f="bed">Bedrooms</button>
-      <button data-f="bath">Bathrooms</button>
-      <button data-f="patio">Patio</button>
-    </div>
-    <div class="grid" id="grid"><!-- populated by JS --></div>
-  </div>
-</section>
-
-<!-- TIKTOK VIDEOS -->
-<section class="videos" id="videos">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">See It In Action</span>
-      <h2>Walk through on video</h2>
-      <p>Real tours of the space from our TikTok, @mm.stays.</p>
-    </div>
-    <div class="vid-grid">
-      <iframe src="https://www.tiktok.com/embed/v2/7661296848719629582" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 1"></iframe>
-      <iframe src="https://www.tiktok.com/embed/v2/7662443156750814478" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 2"></iframe>
-      <iframe src="https://www.tiktok.com/embed/v2/7665864202925411597" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 3"></iframe>
-      <iframe src="https://www.tiktok.com/embed/v2/7661378927390199054" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 4"></iframe>
-    </div>
-    <div class="vid-follow"><a href="https://www.tiktok.com/@mm.stays" target="_blank" rel="noopener">Follow @mm.stays on TikTok →</a></div>
-  </div>
-</section>
-
-<!-- LIGHTBOX -->
-<div class="lb" id="lb">
-  <button class="x" id="lbX">✕</button>
-  <button class="nav-a prev" id="lbPrev">‹</button>
-  <img id="lbImg" src="" alt="">
-  <button class="nav-a next" id="lbNext">›</button>
-  <div class="count" id="lbCount"></div>
-</div>
-
-<!-- REVIEWS -->
-<section class="reviews" id="reviews">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Guest Reviews</span>
-      <h2>Loved by every guest</h2>
-    </div>
-    <div class="rev-score">
-      <div class="big">5.0<small>/5</small></div>
-      <div class="stars">★★★★★</div>
-      <div class="sub">Exceptional · Perfect reviews across Airbnb &amp; VRBO · A favorite for LakePoint tournament stays</div>
-    </div>
-    <div class="rev-grid">
-      <div class="rev">
-        <div class="stars">★★★★★</div>
-        <p>"Monica was a great host. The property was as described — very secure and a great size. A lot of work went into the creation of the space. Monica's communication was top notch and she responded quickly to all questions. It was perfect for a LakePoint tournament stay!! Thank you!!"</p>
-        <div class="who"><span class="name">Maureen R.</span><span class="meta">Stayed 5 nights · Jun 2026<br><span class="verified">✓ Verified stay</span></span></div>
-      </div>
-      <div class="rev">
-        <div class="stars">★★★★★</div>
-        <p>"This property was everything and more!! The host was one in a million. The home was clean from top to bottom and very easy to find. The hospitality made you feel right at home! I'd recommend this home when traveling in Cartersville — she went overboard for my family's stay. If I could give 10 stars I would!!"</p>
-        <div class="who"><span class="name">Latoya W.</span><span class="meta">Stayed 2 nights · Jul 2026<br><span class="verified">✓ Verified stay</span></span></div>
-      </div>
-      <div class="rev">
-        <div class="stars">★★★★★</div>
-        <p>"We were in town for a baseball tournament at LakePoint and it was excellent for two teenagers and their moms! Very comfortable and relaxing. Would absolutely stay again."</p>
-        <div class="who"><span class="name">J. Vernon</span><span class="meta">Anderson, SC · Jun 2026<br><span class="verified">✓ Verified stay</span></span></div>
-      </div>
-      <div class="rev">
-        <div class="stars">★★★★★</div>
-        <p>"Perfect if you're playing at LakePoint Sports!"</p>
-        <div class="who"><span class="name">Cindi</span><span class="meta">Sammamish, WA · Group trip<br><span class="verified">✓ Verified stay</span></span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TWO WAYS TO BOOK -->
-<section class="ways" id="stay">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Two Ways to Stay</span>
-      <h2>Book your way</h2>
-      <p>Reserve direct for our best rate — or book through the platform you trust.</p>
-    </div>
-    <div class="ways-grid">
-      <div class="way featured">
-        <div class="badge">Best Rate</div>
-        <div class="tag2">Book Direct</div>
-        <h3>Reserve with us</h3>
-        <p>The curated way to stay — you deal directly with the host, and you keep what you'd otherwise pay in platform fees.</p>
-        <ul>
-          <li>Lowest price — no third-party service fees</li>
-          <li>Instant, secure card payment</li>
-          <li>A direct line to your host, always</li>
-          <li>Flexible self check-in via keypad</li>
-        </ul>
-        <div class="foot-cta"><a href="#" onclick="openBook();return false;" class="btn btn-solid">Check Availability</a></div>
-      </div>
-      <div class="way">
-        <div class="tag2">Prefer a Platform?</div>
-        <h3>Find us online</h3>
-        <p>The same home, with the reviews and booking protections of the major travel platforms.</p>
-        <div class="plat-btns" id="platBtns"><!-- populated by JS --></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MEMBERS CLUB -->
-<section class="members" id="members">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">M&amp;M Stays Club</span>
-      <h2>Join free. Save 10% on every stay.</h2>
-      <p>Members get 10% off every direct booking, plus first dibs on open dates. It's completely free — just tell us where to send your code.</p>
-    </div>
-    <div class="members-box">
-      <div class="perks"><span>10% off every direct booking</span><span>Early access to dates</span><span>No fees, ever</span></div>
-      <form name="members" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="memberForm" class="mform">
-        <input type="hidden" name="form-name" value="members">
-        <p hidden><label>Leave blank: <input name="bot-field"></label></p>
-        <input type="text" name="name" placeholder="First name" required>
-        <input type="email" name="email" placeholder="Email address" required>
-        <button type="submit" class="btn btn-solid">Join &amp; get my code</button>
-      </form>
-      <div class="msuccess" id="memberSuccess">
-        <p style="color:var(--text);font-size:16px">You're in! Here's your member code:</p>
-        <div class="mcode" id="memberCodeReveal">—</div>
-        <p style="color:var(--muted);font-size:13px">Tap <strong style="color:var(--gold)">Reserve Now</strong> — we've already applied your code for 10% off. It's yours to reuse anytime.</p>
-      </div>
+    <div class="sec-head"><span class="eyebrow">Explore</span><h2>Take a closer look</h2></div>
+    <div class="ex-grid">
+      <a class="ex-card" href="the-home.html"><img src="images/img09.jpg" alt="Living room" loading="lazy"><div><h3>The Home</h3><p>Amenities, the chef's kitchen, and every comfort.</p></div></a>
+      <a class="ex-card" href="gallery.html"><img src="images/img05.jpg" alt="Kitchen" loading="lazy"><div><h3>Gallery &amp; Videos</h3><p>Photos and real walk-through videos.</p></div></a>
+      <a class="ex-card" href="reviews.html"><img src="images/img27.jpg" alt="Patio" loading="lazy"><div><h3>Guest Reviews</h3><p>What tournament families and teams say.</p></div></a>
+      <a class="ex-card" href="book.html"><img src="images/img14.jpg" alt="Bedroom" loading="lazy"><div><h3>Book Direct</h3><p>Best rate, secure checkout, member perks.</p></div></a>
     </div>
   </div>
 </section>
@@ -579,9 +105,20 @@ footer p{color:var(--muted);font-size:14.5px}
 <div class="bmodal" id="bookModal">
   <div class="bbox">
     <button class="bclose" id="bookClose" aria-label="Close">✕</button>
-    <div class="card">
-      <h3>Reserve your stay</h3>
-      <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px">from $<span id="rateDisp">199</span>/night · <span id="minN">3</span>-night minimum · all-in pricing, no hidden platform fees</p>
+    <div class="bgrid">
+      <aside class="bleft">
+        <div class="bhero">
+          <img src="images/img15.jpg" alt="The Hillshire Retreat">
+          <div class="bhero-cap">
+            <h3 id="bName">The Hillshire Retreat</h3>
+            <div class="bmeta" id="bMeta">Cartersville, GA · 4 BR · 2 BA · Sleeps 12</div>
+            <div class="bmeta">from $<span id="rateDisp">189</span>/night · <span id="minN">3</span>-night minimum · all-in pricing</div>
+          </div>
+        </div>
+        <div class="bchips" id="bChips"></div>
+        <div class="bnext" id="bNext"></div>
+      </aside>
+      <div class="card bright">
       <div class="row2">
         <div class="field"><label>Check-in</label><input type="text" id="ci" placeholder="Add date" readonly></div>
         <div class="field"><label>Check-out</label><input type="text" id="co" placeholder="Add date" readonly></div>
@@ -603,6 +140,7 @@ footer p{color:var(--muted);font-size:14.5px}
         <div class="line" id="guestRow"><span id="guestLbl">Additional guests</span><span id="calcGuests">$0</span></div>
         <div class="line" id="discRow"><span id="discLbl" style="color:var(--gold)">Weekly discount</span><span id="calcDisc" style="color:var(--gold)">-$0</span></div>
         <div class="line" id="memberRow"><span style="color:var(--gold)">Member discount (10%)</span><span id="calcMember" style="color:var(--gold)">-$0</span></div>
+        <div class="line" id="promoRow"><span style="color:var(--gold)" id="promoLbl">Limited-time offer</span><span id="calcPromo" style="color:var(--gold)">-$0</span></div>
         <div class="line" id="cleanRow"><span>Cleaning fee</span><span id="calcClean">$0</span></div>
         <div class="line"><span>Service fee (<span id="svcPct">5</span>%)</span><span id="calcSvc">$0</span></div>
         <div class="line"><span>Taxes &amp; fees <em style="font-style:normal;opacity:.7">(Cartersville, GA)</em></span><span id="calcTax">$0</span></div>
@@ -613,11 +151,12 @@ footer p{color:var(--muted);font-size:14.5px}
       <div class="note" id="note">Select your dates to see the total. You'll complete secure payment on Stripe.</div>
       <div class="alt">Prefer email? <a href="#" id="inquireLink">Send a booking inquiry →</a></div>
     </div>
+    </div>
   </div>
 </div>
 
 <!-- STICKY RESERVE BUTTON (always visible) -->
-<button class="stickybook" id="stickyBook">Reserve Now</button>
+<button class="stickybook" id="stickyBook" data-reserve>Reserve Now</button>
 
 <!-- FOOTER -->
 <footer>
@@ -629,19 +168,19 @@ footer p{color:var(--muted);font-size:14.5px}
       </div>
       <div class="foot-col">
         <h4>Explore</h4>
-        <a href="#about">The Home</a>
-        <a href="#amenities">Amenities</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#" onclick="openBook();return false;">Reserve</a>
+        <a href="index.html#about">The Home</a>
+        <a href="the-home.html#amenities">Amenities</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="book.html?reserve=1" data-reserve>Reserve</a>
       </div>
       <div class="foot-col">
         <h4>Contact</h4>
-        <a id="footEmail" href="mailto:you@example.com">you@example.com</a>
-        <a id="footPhone" href="tel:+10000000000">(000) 000-0000</a>
-        <p id="footLoc">Your City, State</p>
+        <a id="footEmail" href="mailto:missmailnews@gmail.com">missmailnews@gmail.com</a>
+        <a id="footPhone" href="tel:+14708570425">(470) 857-0425</a>
+        <p id="footLoc">Cartersville, GA</p>
       </div>
     </div>
-    <div class="copyr">© <span id="yr"></span> The Hillshire Retreat · Presented by M&amp;M Stays · All rights reserved</div>
+    <div class="copyr">© <span id="yr"></span> The Hillshire Retreat · Presented by M&amp;M Stays · All rights reserved · <span class="build">Build 2026-12-25c</span></div>
   </div>
 </footer>
 
@@ -689,350 +228,8 @@ footer p{color:var(--muted);font-size:14.5px}
   </div>
 </div>
 
-<script>
-/* =====================================================================
-   ✦ CONFIG — EDIT THESE VALUES. Everything else updates automatically.
-   ===================================================================== */
-const CONFIG = {
-  name:        "The Hillshire Retreat", // property name (also update <title> if you like)
-  city:        "Cartersville, GA",      // shown in hero + footer
-  nightlyRate: 450,                     // price per night, USD
-  cleaningFee: 125,                     // one-time cleaning fee, USD (you collect this)
-  serviceFeePct: 5,                     // card service fee (Stripe charges you 2.9% + $0.30)
-  // ---- Cartersville, GA lodging taxes (you collect & remit these) ----
-  hotelExciseTaxPct: 8,                 // City of Cartersville hotel/motel excise tax
-  salesTaxPct:       7,                 // GA state sales 4% + Bartow County 3%
-  stateNightFee:     5,                 // GA $5/night state hotel-motel fee
-  minNights:   3,                       // minimum nights
-  bathrooms:   2,                       // shown in stats bar
-  sleeps:      12,                      // shown in stats bar
-  email:       "missmailnews@gmail.com",// your booking email
-  phone:       "(470) 857-0425",        // your phone (display)
 
-  // Stripe: create a Payment Link in your Stripe Dashboard for the nightly rate,
-  // enable "Let customers adjust quantity", then paste the link URL below.
-  // Leave "" to hide the pay button and use email inquiries only for now.
-  stripeLink:  "",
-
-  // Paste your listing URLs on each platform. Leave "" and that button is hidden.
-  platforms: {
-    airbnb:  "https://www.airbnb.com/rooms/1685765484119508371",
-    vrbo:    "https://www.vrbo.com/5285658",
-    booking: ""    // e.g. https://www.booking.com/hotel/us/xxxxx.html
-  },
-
-  // AVAILABILITY SYNC
-  // The site reads booked dates from this file/URL (produced by sync-availability.js,
-  // which merges the two iCal feeds below). Booked dates are greyed out in the calendar.
-  availabilityUrl: "/.netlify/functions/availability",  // live sync once hosted; falls back to availability.json
-  icalFeeds: [
-    "https://www.airbnb.com/calendar/ical/1685765484119508371.ics?t=14111e2a945048d388240df7b88c9cb2&locale=en",
-    "https://www.vrbo.com/icalendar/400eddb0bcb4407a88bce616829777db.ics?nonTentative"
-  ]
-};
-/* ===================================================================== */
-
-// ---- Gallery images grouped by category ----
-const IMAGES = [
-  {f:"img09.jpg",c:"living"},{f:"img08.jpg",c:"living"},
-  {f:"img10.jpg",c:"living"},{f:"img11.jpg",c:"living"},
-  {f:"img05.jpg",c:"kitchen"},{f:"img06.jpg",c:"kitchen"},{f:"img07.jpg",c:"kitchen"},
-  {f:"img12.jpg",c:"kitchen"},{f:"img04.jpg",c:"kitchen"},
-  {f:"img14.jpg",c:"bed"},{f:"img15.jpg",c:"bed"},{f:"img24.jpg",c:"bed"},
-  {f:"img22.jpg",c:"bed"},{f:"img21.jpg",c:"bed"},{f:"img23.jpg",c:"bed"},
-  {f:"img16.jpg",c:"bed"},{f:"img17.jpg",c:"bed"},
-  {f:"img28.jpg",c:"bed"},{f:"img29.jpg",c:"bed"},{f:"img30.jpg",c:"living"},
-  {f:"img18.jpg",c:"bath"},{f:"img03.jpg",c:"bath"},{f:"img13.jpg",c:"bath"},
-  {f:"img02.jpg",c:"bath"},{f:"img20.jpg",c:"bath"},{f:"img19.jpg",c:"bath"},
-  {f:"img27.jpg",c:"patio"},{f:"img26.jpg",c:"patio"},{f:"img25.jpg",c:"patio"}
-];
-
-// ---- Apply config to the page ----
-document.getElementById('yr').textContent = new Date().getFullYear();
-document.title = CONFIG.name + " · Private Luxury Stay";
-document.getElementById('heroLoc').textContent = CONFIG.city;
-document.getElementById('footLoc').textContent = CONFIG.city;
-document.getElementById('statBath').textContent = CONFIG.bathrooms;
-document.getElementById('statSleeps').textContent = CONFIG.sleeps;
-document.getElementById('rateDisp').textContent = CONFIG.nightlyRate;
-document.getElementById('svcPct').textContent = CONFIG.serviceFeePct;
-document.getElementById('minN').textContent = CONFIG.minNights;
-const emailA = document.getElementById('footEmail');
-emailA.textContent = CONFIG.email; emailA.href = "mailto:"+CONFIG.email;
-const phoneA = document.getElementById('footPhone');
-phoneA.textContent = CONFIG.phone; phoneA.href = "tel:"+CONFIG.phone.replace(/[^0-9+]/g,'');
-// brand names
-[...document.querySelectorAll('.brand,.foot-brand')].forEach(el=>{
-  const parts = CONFIG.name.split(' ');
-  const last = parts.pop();
-  el.innerHTML = parts.join(' ')+' <span>'+last+'</span>';
-});
-
-// ---- Platform buttons ----
-const PLATS=[
-  {key:'airbnb', name:'Airbnb',      color:'#FF5A5F'},
-  {key:'vrbo',   name:'VRBO',        color:'#3D67FF'},
-  {key:'booking',name:'Booking.com', color:'#00398a'}
-];
-const platBox=document.getElementById('platBtns');
-PLATS.forEach(pl=>{
-  const url=CONFIG.platforms[pl.key];
-  const a=document.createElement('a');
-  if(url){
-    a.href=url; a.target='_blank'; a.rel='noopener'; a.className='plat-btn';
-    a.innerHTML=`<span class="plat-name"><span class="plat-dot" style="background:${pl.color}"></span>${pl.name}</span><span class="arw">View listing →</span>`;
-  }else{
-    a.className='plat-btn disabled';
-    a.innerHTML=`<span class="plat-name"><span class="plat-dot" style="background:${pl.color}"></span>${pl.name}</span><span class="arw">Coming soon</span>`;
-  }
-  platBox.appendChild(a);
-});
-
-// ---- Nav ----
-const nav=document.getElementById('nav');
-addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60));
-document.getElementById('burger').onclick=()=>document.getElementById('navlinks').classList.toggle('show');
-document.querySelectorAll('#navlinks a').forEach(a=>a.onclick=()=>document.getElementById('navlinks').classList.remove('show'));
-
-// ---- Booking pop-up ----
-function openBook(){ document.getElementById('bookModal').classList.add('open'); }
-function closeBook(){ document.getElementById('bookModal').classList.remove('open'); }
-document.getElementById('bookClose').onclick=closeBook;
-document.getElementById('bookModal').addEventListener('click',e=>{ if(e.target.id==='bookModal') closeBook(); });
-document.getElementById('stickyBook').onclick=openBook;
-
-// ---- Members club signup ----
-document.getElementById('memberCode').addEventListener('input',()=>calc());
-(function(){
-  const f=document.getElementById('memberForm');
-  f.addEventListener('submit',e=>{
-    e.preventDefault();
-    const body=new URLSearchParams(new FormData(f)).toString();
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body}).catch(()=>{});
-    document.getElementById('memberCodeReveal').textContent=(PRICING.memberCode||'YOUR CODE');
-    f.classList.add('hide');
-    document.getElementById('memberSuccess').classList.add('show');
-    const mc=document.getElementById('memberCode'); if(mc){ mc.value=PRICING.memberCode||''; calc(); }
-  });
-})();
-
-// ---- Build gallery ----
-const grid=document.getElementById('grid');
-function renderGrid(filter){
-  grid.innerHTML='';
-  IMAGES.filter(i=>filter==='all'||i.c===filter).forEach((i)=>{
-    const fig=document.createElement('figure');
-    fig.innerHTML=`<img src="images/${i.f}" alt="Property photo" loading="lazy">`;
-    fig.onclick=()=>openLB(i.f);
-    grid.appendChild(fig);
-  });
-}
-renderGrid('all');
-document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); renderGrid(b.dataset.f);
-});
-
-// ---- Lightbox ----
-const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbCount=document.getElementById('lbCount');
-let lbList=[],lbIdx=0;
-function openLB(f){
-  lbList=[...document.querySelectorAll('#grid img')].map(im=>im.getAttribute('src').split('/').pop());
-  lbIdx=lbList.indexOf(f); showLB(); lb.classList.add('open');
-}
-function showLB(){lbImg.src='images/'+lbList[lbIdx];lbCount.textContent=(lbIdx+1)+' / '+lbList.length;}
-document.getElementById('lbX').onclick=()=>lb.classList.remove('open');
-document.getElementById('lbNext').onclick=e=>{e.stopPropagation();lbIdx=(lbIdx+1)%lbList.length;showLB();};
-document.getElementById('lbPrev').onclick=e=>{e.stopPropagation();lbIdx=(lbIdx-1+lbList.length)%lbList.length;showLB();};
-lb.onclick=e=>{if(e.target===lb)lb.classList.remove('open');};
-addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;
-  if(e.key==='Escape')lb.classList.remove('open');
-  if(e.key==='ArrowRight')document.getElementById('lbNext').click();
-  if(e.key==='ArrowLeft')document.getElementById('lbPrev').click();});
-
-// ---- Availability (booked nights merged from Airbnb + VRBO iCal feeds) ----
-let busyRanges=[];         // [{from:Date, to:Date}]  (to = checkout, exclusive)
-let disableForPicker=[];   // ranges handed to flatpickr (inclusive booked nights)
-const ymd=d=>d.toISOString().split('T')[0];
-function applyBusy(list){
-  (list||[]).forEach(b=>{
-    const from=new Date(b.from+'T00:00:00'), to=new Date(b.to+'T00:00:00');
-    busyRanges.push({from,to});
-    const lastNight=new Date(to); lastNight.setDate(lastNight.getDate()-1);
-    disableForPicker.push({from:b.from, to:ymd(lastNight)});
-  });
-}
-function loadAvailability(){
-  const urls=[CONFIG.availabilityUrl,'availability.json'].filter(Boolean);
-  (function tryNext(i){
-    if(i>=urls.length){initPickers();return;}
-    fetch(urls[i],{cache:'no-store'})
-      .then(r=>{if(!r.ok)throw 0;return r.json();})
-      .then(list=>{applyBusy(list);initPickers();})
-      .catch(()=>tryNext(i+1));
-  })(0);
-}
-function isBusyNight(d){return busyRanges.some(b=>d>=b.from&&d<b.to);}
-function rangeHasBusy(ciD,coD){
-  for(let d=new Date(ciD); d<coD; d.setDate(d.getDate()+1)){ if(isBusyNight(new Date(d))) return true; }
-  return false;
-}
-
-// ---- Dynamic pricing (weekday / weekend / seasonal rules from pricing.json) ----
-let PRICING={
-  base:CONFIG.nightlyRate, weekend:CONFIG.nightlyRate, weekendDays:[5,6],
-  minNights:CONFIG.minNights, guestsIncluded:1, extraGuestFee:0, discounts:[],
-  cleaningFee:CONFIG.cleaningFee, serviceFeePct:CONFIG.serviceFeePct,
-  hotelExciseTaxPct:CONFIG.hotelExciseTaxPct, salesTaxPct:CONFIG.salesTaxPct, stateNightFee:CONFIG.stateNightFee, rules:[]
-};
-function loadPricing(){
-  return fetch('pricing.json',{cache:'no-store'})
-    .then(r=>r.ok?r.json():null)
-    .then(j=>{ if(j) PRICING=Object.assign(PRICING,j);
-      document.getElementById('rateDisp').textContent=PRICING.base;
-      document.getElementById('minN').textContent=PRICING.minNights;
-    })
-    .catch(()=>{});
-}
-function priceForNight(ds){
-  for(const r of (PRICING.rules||[])){ if(ds>=r.from && ds<r.to) return r.nightly; }
-  const day=new Date(ds+'T00:00:00').getDay();
-  if((PRICING.weekendDays||[]).includes(day)) return PRICING.weekend;
-  return PRICING.base;
-}
-
-// ---- Booking calculator ----
-const ci=document.getElementById('ci'),co=document.getElementById('co'),guests=document.getElementById('guests');
-const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
-let fpCi,fpCo;
-function initPickers(){
-  const base={dateFormat:'Y-m-d',altInput:true,altFormat:'M j, Y',minDate:'today',disable:disableForPicker};
-  fpCi=flatpickr(ci,Object.assign({},base,{onChange:s=>{
-    if(s[0]){const min=new Date(s[0]);min.setDate(min.getDate()+1);fpCo.set('minDate',min);
-      if(fpCo.selectedDates[0]&&fpCo.selectedDates[0]<=s[0])fpCo.clear();}
-    calc();
-  }}));
-  fpCo=flatpickr(co,Object.assign({},base,{onChange:calc}));
-  calc();
-}
-function nights(){
-  if(!ci.value||!co.value)return 0;
-  const d=(new Date(co.value)-new Date(ci.value))/86400000;
-  return d>0?Math.round(d):0;
-}
-function calc(){
-  const n=nights();
-  let acc=0;
-  if(n>0&&ci.value&&co.value){
-    for(let d=new Date(ci.value+'T00:00:00'); d<new Date(co.value+'T00:00:00'); d.setDate(d.getDate()+1)){
-      acc+=priceForNight(d.toISOString().slice(0,10));
-    }
-  }
-  const g=parseInt(guests.value||'1',10);
-  const extraG=Math.max(0,g-(PRICING.guestsIncluded||1));
-  const extraSub=n>0?extraG*(PRICING.extraGuestFee||0)*n:0;
-  const sub=acc+extraSub;
-  let discPct=0, discLabel='Discount';
-  (PRICING.discounts||[]).forEach(d=>{ if(n>=d.minNights && d.percent>discPct){discPct=d.percent; discLabel=d.label||discLabel;} });
-  const disc=n>0?Math.round(sub*discPct)/100:0;
-  const memberOk=n>0 && (PRICING.memberCode||'')!=='' && (document.getElementById('memberCode').value||'').trim().toUpperCase()===(PRICING.memberCode||'').toUpperCase();
-  const memberDisc=memberOk?Math.round(sub*(PRICING.memberDiscountPercent||0))/100:0;
-  const dsub=sub-disc-memberDisc;
-  const clean=n>0?PRICING.cleaningFee:0;
-  const svc=n>0?Math.round((dsub+clean)*PRICING.serviceFeePct)/100:0;
-  const pct=(PRICING.hotelExciseTaxPct+PRICING.salesTaxPct)/100;
-  const tax=n>0?Math.round(((dsub+clean)*pct + PRICING.stateNightFee*n)*100)/100:0;
-  const total=dsub+clean+svc+tax;
-  const avg=n>0?Math.round(acc/n):PRICING.base;
-  document.getElementById('calcNights').textContent = n>0
-    ? ('Accommodation · '+n+' night'+(n===1?'':'s')+' (avg '+money(avg)+')')
-    : (money(PRICING.base)+' × 0 nights');
-  document.getElementById('calcSub').textContent=money(acc);
-  document.getElementById('calcGuests').textContent=money(extraSub);
-  document.getElementById('guestLbl').textContent=extraG>0
-    ? ('Additional guests ('+extraG+' × '+money(PRICING.extraGuestFee)+' × '+n+' nt)')
-    : 'Additional guests';
-  document.getElementById('guestRow').style.display=extraSub>0?'':'none';
-  document.getElementById('calcDisc').textContent='-'+money(disc);
-  document.getElementById('discLbl').textContent=discLabel;
-  document.getElementById('discRow').style.display=disc>0?'':'none';
-  document.getElementById('calcMember').textContent='-'+money(memberDisc);
-  document.getElementById('memberRow').style.display=memberDisc>0?'':'none';
-  document.getElementById('calcClean').textContent=money(clean);
-  document.getElementById('cleanRow').style.display=clean>0?'':'none';
-  document.getElementById('calcSvc').textContent=money(svc);
-  document.getElementById('calcTax').textContent=money(tax);
-  document.getElementById('calcTotal').textContent=money(total);
-  const note=document.getElementById('note');
-  let msg="All-in price — taxes included, cleaning included, and no hidden platform service fees. Dates confirm once payment clears.",col='';
-  if(ci.value&&co.value){
-    if(rangeHasBusy(new Date(ci.value+'T00:00:00'),new Date(co.value+'T00:00:00'))){
-      msg='⚠ Those dates include nights already booked. Please choose open dates.';col='#c9a96a';
-    }else if(n>0&&n<PRICING.minNights){
-      msg='⚠ Minimum stay is '+PRICING.minNights+' nights. Please adjust your dates.';col='#c9a96a';
-    }
-  }
-  note.innerHTML=msg;note.style.color=col;
-  return {n,total};
-}
-guests.addEventListener('change',calc);
-loadPricing().then(loadAvailability);
-
-// ---- Reserve / Text / Email ----
-function validDates(){
-  const n=nights();
-  if(!ci.value||!co.value){alert('Please select your check-in and check-out dates.');return 0;}
-  if(rangeHasBusy(new Date(ci.value+'T00:00:00'),new Date(co.value+'T00:00:00'))){
-    alert('Those dates include nights that are already booked. Please choose open dates.');return 0;}
-  if(n<PRICING.minNights){alert('Minimum stay is '+PRICING.minNights+' nights.');return 0;}
-  return n;
-}
-function bookingLines(n,total){
-  n=n||nights(); total=total||calc().total;
-  return 'Check-in: '+(ci.value||'—')+'\nCheck-out: '+(co.value||'—')+
-         '\nGuests: '+guests.value+'\nNights: '+n+'\nEstimated total: '+money(total);
-}
-const rmodal=document.getElementById('rmodal');
-// Reserve → validate dates, then open the agreement modal (no public lease page)
-document.getElementById('reserveBtn').onclick=()=>{ const n=validDates(); if(!n)return; rmodal.classList.add('open'); };
-document.getElementById('rClose').onclick=()=>rmodal.classList.remove('open');
-rmodal.addEventListener('click',e=>{ if(e.target===rmodal) rmodal.classList.remove('open'); });
-document.getElementById('agreeLease').addEventListener('change',e=>{
-  document.getElementById('rConfirm').classList.toggle('disabled', !e.target.checked);
-});
-document.getElementById('rConfirm').onclick=async()=>{
-  if(!document.getElementById('agreeLease').checked) return;
-  const n=validDates(); if(!n){ rmodal.classList.remove('open'); return; }
-  const btn=document.getElementById('rConfirm'), orig=btn.textContent;
-  btn.textContent='Preparing secure checkout…'; btn.classList.add('disabled');
-  try{
-    const res=await fetch('/.netlify/functions/create-checkout',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({checkin:ci.value,checkout:co.value,guests:guests.value,memberCode:(document.getElementById('memberCode').value||'').trim(),leaseAgreed:true,leaseAgreedAt:new Date().toISOString(),visitorId:(window.hsTrack&&hsTrack.vid)||''})
-    });
-    const data=await res.json();
-    if(data.url){ window.location.href=data.url; return; }
-    throw new Error(data.error||'Checkout unavailable');
-  }catch(e){
-    btn.textContent=orig; btn.classList.remove('disabled'); rmodal.classList.remove('open');
-    // Payment hiccup / not set up → never lose the booking: fall back to text
-    sendText(n,calc().total);
-  }
-};
-function sendText(n,total){
-  const body='Hi! I\'d like to book '+CONFIG.name+'.\n'+bookingLines(n,total)+'\n\nName:';
-  const num=CONFIG.phone.replace(/[^0-9+]/g,'');
-  window.location.href='sms:'+num+'?&body='+encodeURIComponent(body);
-}
-function sendInquiry(n,total){
-  const subject=encodeURIComponent('Booking request · '+CONFIG.name);
-  const body=encodeURIComponent('Hi, I\'d like to book the following stay:\n\n'+bookingLines(n,total)+
-    '\n\nName:\nPhone:\nAnything I should know:');
-  window.location.href='mailto:'+CONFIG.email+'?subject='+subject+'&body='+body;
-}
-document.getElementById('textBtn').onclick=()=>{const n=validDates();if(!n)return;sendText(n,calc().total);};
-document.getElementById('inquireLink').onclick=e=>{e.preventDefault();sendInquiry();};
-</script>
+<script src="assets/site.js"></script>
 <script src="/track.js" defer></script>
 </body>
 </html>

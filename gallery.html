@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery & Videos · The Hillshire Retreat</title>
+<meta name="description" content="Photos and walk-through videos of The Hillshire Retreat in Cartersville, GA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+</head>
+<body>
+<div class="topbar" id="topbar">
+  <div class="tb-clock" id="tbClock" aria-label="Current date and time"><span id="tbDate"></span> · <b id="tbTime"></b> <span class="tz" id="tbTz">ET</span></div>
+  <div class="tb-ticker" id="tbTicker" role="region" aria-label="Current offers">
+    <div class="tb-track"></div>
+    <button class="tb-x" id="promoX" aria-label="Dismiss offers">&times;</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand" id="brandName">The Executive <span>Retreat</span></a>
+    <div class="navlinks" id="navlinks">
+      <a href="index.html">Home</a>
+      <a href="the-home.html">The Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="club.html">Club</a>
+      <a href="book.html">Book</a>
+      <a href="login.html" id="navAccount">Sign in</a>
+      <a href="book.html?reserve=1" data-reserve class="btn">Reserve</a>
+    </div>
+    <button class="burger" id="burger">☰</button>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Gallery</span>
+    <h1>Step inside</h1>
+    <p>A closer look at the spaces you'll call home.</p>
+  </div>
+</header>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Gallery</span>
+      <h2>Step inside</h2>
+      <p>A closer look at the spaces you'll call home.</p>
+    </div>
+    <div class="filters" id="filters">
+      <button class="active" data-f="all">All</button>
+      <button data-f="living">Living</button>
+      <button data-f="kitchen">Kitchen &amp; Dining</button>
+      <button data-f="bed">Bedrooms</button>
+      <button data-f="bath">Bathrooms</button>
+      <button data-f="patio">Patio</button>
+    </div>
+    <div class="grid" id="grid"><!-- populated by JS --></div>
+  </div>
+</section>
+
+<!-- TIKTOK VIDEOS -->
+<section class="videos" id="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">See It In Action</span>
+      <h2>Walk through on video</h2>
+      <p>Real tours of the space from our TikTok, @mm.stays.</p>
+    </div>
+    <div class="vid-grid">
+      <iframe src="https://www.tiktok.com/embed/v2/7661296848719629582" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 1"></iframe>
+      <iframe src="https://www.tiktok.com/embed/v2/7662443156750814478" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 2"></iframe>
+      <iframe src="https://www.tiktok.com/embed/v2/7665864202925411597" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 3"></iframe>
+      <iframe src="https://www.tiktok.com/embed/v2/7661378927390199054" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" loading="lazy" title="Property tour video 4"></iframe>
+    </div>
+    <div class="vid-follow"><a href="https://www.tiktok.com/@mm.stays" target="_blank" rel="noopener">Follow @mm.stays on TikTok →</a></div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <button class="x" id="lbX">✕</button>
+  <button class="nav-a prev" id="lbPrev">‹</button>
+  <img id="lbImg" src="" alt="">
+  <button class="nav-a next" id="lbNext">›</button>
+  <div class="count" id="lbCount"></div>
+</div>
+
+<!-- BOOKING POP-UP (opens from any Reserve button / sticky button) -->
+<div class="bmodal" id="bookModal">
+  <div class="bbox">
+    <button class="bclose" id="bookClose" aria-label="Close">✕</button>
+    <div class="bgrid">
+      <aside class="bleft">
+        <div class="bhero">
+          <img src="images/img15.jpg" alt="The Hillshire Retreat">
+          <div class="bhero-cap">
+            <h3 id="bName">The Hillshire Retreat</h3>
+            <div class="bmeta" id="bMeta">Cartersville, GA · 4 BR · 2 BA · Sleeps 12</div>
+            <div class="bmeta">from $<span id="rateDisp">189</span>/night · <span id="minN">3</span>-night minimum · all-in pricing</div>
+          </div>
+        </div>
+        <div class="bchips" id="bChips"></div>
+        <div class="bnext" id="bNext"></div>
+      </aside>
+      <div class="card bright">
+      <div class="row2">
+        <div class="field"><label>Check-in</label><input type="text" id="ci" placeholder="Add date" readonly></div>
+        <div class="field"><label>Check-out</label><input type="text" id="co" placeholder="Add date" readonly></div>
+      </div>
+      <div class="field">
+        <label>Guests</label>
+        <select id="guests">
+          <option value="1">1 guest</option><option value="2">2 guests</option>
+          <option value="3">3 guests</option><option value="4" selected>4 guests</option>
+          <option value="5">5 guests</option><option value="6">6 guests</option>
+          <option value="7">7 guests</option><option value="8">8 guests</option>
+          <option value="9">9 guests</option><option value="10">10 guests</option>
+          <option value="11">11 guests</option><option value="12">12 guests</option>
+        </select>
+      </div>
+      <div class="field"><label>Member code (optional)</label><input type="text" id="memberCode" placeholder="Have a code? Enter it here" autocomplete="off"></div>
+      <div class="summary" id="summary">
+        <div class="line"><span id="calcNights">$0 × 0 nights</span><span id="calcSub">$0</span></div>
+        <div class="line" id="guestRow"><span id="guestLbl">Additional guests</span><span id="calcGuests">$0</span></div>
+        <div class="line" id="discRow"><span id="discLbl" style="color:var(--gold)">Weekly discount</span><span id="calcDisc" style="color:var(--gold)">-$0</span></div>
+        <div class="line" id="memberRow"><span style="color:var(--gold)">Member discount (10%)</span><span id="calcMember" style="color:var(--gold)">-$0</span></div>
+        <div class="line" id="promoRow"><span style="color:var(--gold)" id="promoLbl">Limited-time offer</span><span id="calcPromo" style="color:var(--gold)">-$0</span></div>
+        <div class="line" id="cleanRow"><span>Cleaning fee</span><span id="calcClean">$0</span></div>
+        <div class="line"><span>Service fee (<span id="svcPct">5</span>%)</span><span id="calcSvc">$0</span></div>
+        <div class="line"><span>Taxes &amp; fees <em style="font-style:normal;opacity:.7">(Cartersville, GA)</em></span><span id="calcTax">$0</span></div>
+        <div class="total"><span>Total</span><b id="calcTotal">$0</b></div>
+      </div>
+      <button class="btn btn-solid" id="reserveBtn">Reserve &amp; Pay</button>
+      <button class="btn-text" id="textBtn"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 5.94 2 10.8c0 2.78 1.46 5.25 3.75 6.86-.13 1.1-.6 2.35-1.42 3.34 1.6-.2 3.2-.86 4.3-1.6.98.26 2.02.4 3.37.4 5.52 0 10-3.94 10-8.8S17.52 2 12 2z"/></svg> Have any questions? Send us a text!</button>
+      <div class="note" id="note">Select your dates to see the total. You'll complete secure payment on Stripe.</div>
+      <div class="alt">Prefer email? <a href="#" id="inquireLink">Send a booking inquiry →</a></div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY RESERVE BUTTON (always visible) -->
+<button class="stickybook" id="stickyBook" data-reserve>Reserve Now</button>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">The Executive <span>Retreat</span></div>
+        <p>A private luxury home base for working professionals. Book direct and stay a while.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Explore</h4>
+        <a href="index.html#about">The Home</a>
+        <a href="the-home.html#amenities">Amenities</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="book.html?reserve=1" data-reserve>Reserve</a>
+      </div>
+      <div class="foot-col">
+        <h4>Contact</h4>
+        <a id="footEmail" href="mailto:missmailnews@gmail.com">missmailnews@gmail.com</a>
+        <a id="footPhone" href="tel:+14708570425">(470) 857-0425</a>
+        <p id="footLoc">Cartersville, GA</p>
+      </div>
+    </div>
+    <div class="copyr">© <span id="yr"></span> The Hillshire Retreat · Presented by M&amp;M Stays · All rights reserved · <span class="build">Build 2026-12-25c</span></div>
+  </div>
+</footer>
+
+<!-- RESERVATION AGREEMENT MODAL (opens only when a guest clicks Reserve) -->
+<div class="rmodal" id="rmodal">
+  <div class="box">
+    <div class="rhead"><h3>Reservation Agreement</h3><button class="x" id="rClose" aria-label="Close">✕</button></div>
+    <div class="rbody">
+      <p class="lead">Please review and accept before payment. This is a legally binding Short-Term Vacation Rental Agreement under the laws of the State of Georgia. The exact property address and access instructions are provided on your confirmation after payment.</p>
+
+      <h4>1. Parties &amp; Property</h4>
+      <p>Property Owner: <strong>Linda M.</strong> · Host / Managing Agent: <strong>Monica M. (M&amp;M Stays)</strong> · A private residence in Cartersville, GA. By completing this reservation and payment, Guest agrees to be legally bound by all terms herein.</p>
+
+      <h4>2. Reservation &amp; Occupancy</h4>
+      <p>Check-in 3:00 PM · Check-out 1:00 PM. Maximum occupancy is <strong>12 persons</strong>, including children. Exceeding maximum occupancy is a material breach and grounds for immediate termination without refund. Overnight guests not listed are prohibited without prior written consent.</p>
+
+      <h4>3. Check-In / Check-Out</h4>
+      <p>Early check-in / late check-out are not guaranteed and must be pre-approved; unauthorized early arrival may incur $50/hour and unauthorized late departure $75/hour. On departure, Guest agrees to remove belongings, bag and place trash in receptacles, run/return dishes, return furniture to place, turn off lights/appliances/HVAC, and lock all doors.</p>
+
+      <h4>4. Payment, Fees &amp; Deposit</h4>
+      <p>Full payment is due prior to check-in; the reservation is not confirmed until payment clears. Any security deposit is returned within 14 days less amounts for damage, missing items, excessive cleaning, unauthorized pets/guests/events, or smoking violations. If damages exceed the deposit, Guest authorizes the Host to charge the payment method on file.</p>
+
+      <h4>5. House Rules</h4>
+      <p><strong>No parties or events</strong> exceeding the registered guest count — a <strong>$2,000 fine</strong> is immediately assessed for any unauthorized party or event, and the Host may terminate without refund. <strong>No indoor smoking</strong> (outdoor designated areas only); indoor smoking incurs a minimum <strong>$500</strong> remediation fee. Quiet hours 10:00 PM–8:00 AM. No commercial use, filming, subletting, or tampering with exterior security devices.</p>
+
+      <h4>6. Pets</h4>
+      <p>Dogs and cats welcome with prior approval; a non-refundable <strong>$75 per pet</strong> fee applies. Pets must be supervised, kept off furniture/beds unless covered, and cleaned up after. Unauthorized pets incur <strong>$200 per pet</strong> and may result in termination without refund.</p>
+
+      <h4>7. Appliances &amp; Safety</h4>
+      <p>Guest assumes responsibility for safe, proper use of all appliances (including the gas stove — ensure burners are off, never leave a flame unattended). Guest is liable for damage caused by misuse or negligence and must report malfunctions immediately.</p>
+
+      <h4>8. Liability &amp; Indemnification</h4>
+      <p>Guest is liable for all damage caused by Guest, invitees, occupants, or pets. The Host is not liable for personal injury, loss/theft of belongings, utility interruptions, acts of nature, or injury from failure to follow safety guidelines. Guest agrees to indemnify and hold the Host harmless from claims arising out of Guest's use of the Property.</p>
+
+      <h4>9. Cancellation, Law &amp; Disputes</h4>
+      <p>The cancellation policy in effect at booking applies. This Agreement is governed by Georgia law, with exclusive jurisdiction in Bartow County, Georgia; the prevailing party may recover reasonable attorney's fees. This Agreement, with the booking confirmation and house rules, is the entire agreement between the parties.</p>
+
+      <h4>10. Acknowledgment</h4>
+      <p>By checking the box below and completing payment, Guest confirms they have read and agree to this Agreement in its entirety, accept full financial responsibility for any damage, and understand the occupancy limits, house rules, pet and smoking policies, and event restrictions. No physical signature is required — completion of the reservation constitutes full acceptance.</p>
+    </div>
+    <div class="rfoot">
+      <label class="agree"><input type="checkbox" id="agreeLease"> I have read and agree to the Short-Term Rental Agreement above.</label>
+      <button class="btn btn-solid disabled" id="rConfirm">Agree &amp; Continue to Secure Payment</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="assets/site.js"></script>
+<script src="/track.js" defer></script>
+</body>
+</html>

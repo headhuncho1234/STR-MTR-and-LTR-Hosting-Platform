@@ -2,24 +2,112 @@
   "_comment": "EDIT PRICING HERE. The website and the Stripe checkout both read this one file, so totals always match. weekendDays: 0=Sun ... 6=Sat. 'rules' win over weekend/base for any night in their date range (to = checkout, exclusive).",
   "base": 189,
   "weekend": 239,
-  "weekendDays": [5, 6],
+  "weekendDays": [
+    5,
+    6
+  ],
   "minNights": 3,
   "guestsIncluded": 6,
   "extraGuestFee": 25,
   "maxGuests": 12,
   "discounts": [
-    { "minNights": 7, "percent": 10, "label": "Weekly stay discount" },
-    { "minNights": 28, "percent": 18, "label": "Monthly stay discount" }
+    {
+      "minNights": 7,
+      "percent": 10,
+      "label": "Weekly stay discount"
+    },
+    {
+      "minNights": 28,
+      "percent": 18,
+      "label": "Monthly stay discount"
+    }
   ],
   "memberCode": "HILLSHIRE10",
   "memberDiscountPercent": 10,
-  "cleaningFee": 0,
+  "cleaningFee": 100,
   "serviceFeePct": 5,
   "hotelExciseTaxPct": 8,
   "salesTaxPct": 7,
   "stateNightFee": 5,
   "rules": [
-    { "from": "2026-11-24", "to": "2026-11-30", "nightly": 289, "label": "Thanksgiving" },
-    { "from": "2026-12-19", "to": "2027-01-02", "nightly": 329, "label": "Holidays" }
-  ]
+    {
+      "from": "2026-11-24",
+      "to": "2026-11-30",
+      "nightly": 289,
+      "label": "Thanksgiving"
+    },
+    {
+      "from": "2026-12-19",
+      "to": "2027-01-02",
+      "nightly": 329,
+      "label": "Holidays"
+    }
+  ],
+  "serviceFeeWaivedThrough": "2027-01-02",
+  "promoBanner": {
+    "text": "Limited time: no extra processing fees at checkout! Happy Holidays!",
+    "through": "2027-01-02"
+  },
+  "timedOffer": {
+    "percent": 5,
+    "minutes": 10
+  },
+  "blockedRanges": [
+    {
+      "from": "2027-01-20",
+      "to": "2027-03-31",
+      "label": "Long-term stay"
+    }
+  ],
+  "loyalty": {
+    "everyNthStay": 3,
+    "percent": 25
+  },
+  "dynamic": {
+    "_comment": "Automated pricing. Floor/ceiling are hard limits per night; owner 'rules' (holidays) are never adjusted. enabled:false = static prices only.",
+    "enabled": true,
+    "floor": 129,
+    "ceiling": 399,
+    "maxSwingPct": 25,
+    "window": 10,
+    "hot": [
+      {
+        "occ": 75,
+        "pct": 10
+      },
+      {
+        "occ": 55,
+        "pct": 5
+      }
+    ],
+    "cold": {
+      "occ": 20,
+      "minDaysOut": 21,
+      "pct": -5
+    },
+    "lastMinute": [
+      {
+        "days": 3,
+        "pct": -15
+      },
+      {
+        "days": 7,
+        "pct": -10
+      },
+      {
+        "days": 14,
+        "pct": -5
+      }
+    ],
+    "gapFill": {
+      "enabled": true,
+      "pct": -10
+    },
+    "urgency": {
+      "monthBookedPct": 65,
+      "maxNightsLeft": 10,
+      "soonDays": 10,
+      "max": 3
+    }
+  }
 }

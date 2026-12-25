@@ -5,7 +5,7 @@ import { events, pageViews } from "../../db/schema.js";
 
 // Receives beacons from /track.js on the public pages.
 const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse|headless|monitor/i;
-const EVENTS = new Set(["book_open", "reserve_click", "checkout_start", "inquiry", "airbnb_click", "vrbo_click"]);
+const EVENTS = new Set(["book_open", "reserve_click", "checkout_start", "inquiry", "airbnb_click", "vrbo_click", "offer_start", "offer_checkout"]);
 const clip = (v: unknown, n = 200) => String(v ?? "").slice(0, n);
 
 function sourceFrom(ref: string, utm: string, host: string) {

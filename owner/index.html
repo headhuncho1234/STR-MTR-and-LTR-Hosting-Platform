@@ -17,7 +17,7 @@
   --serif:'Cormorant Garamond',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
   /* chart marks — validated against the panel surface */
   --mark:#b38b35;
-  --src-direct:#3987e5; --src-airbnb:#d95926; --src-vrbo:#199e70; --src-other:#c98500;
+  --src-direct:#3987e5; --src-airbnb:#d95926; --src-vrbo:#199e70; --src-ff:#8a5cd6; --src-other:#c98500;
   --good:#3fb27f; --bad:#e66767;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -171,6 +171,8 @@ footer.foot{color:var(--muted);font-size:12px;text-align:center;padding:40px 0}
       <nav class="tabs" id="tabs">
         <button class="tab on" data-tab="overview">Overview</button>
         <button class="tab" data-tab="bookings">Bookings</button>
+        <button class="tab" data-tab="pricing">Pricing</button>
+        <button class="tab" data-tab="reviews">Reviews</button>
         <button class="tab" data-tab="expenses">Expenses</button>
         <button class="tab" data-tab="settings">Settings</button>
       </nav>
@@ -287,6 +289,47 @@ footer.foot{color:var(--muted);font-size:12px;text-align:center;padding:40px 0}
       </div>
     </section>
 
+    <!-- ---------- PRICING ---------- -->
+    <section id="tab-pricing" class="hidden">
+      <div class="group">
+        <div class="group-head"><h2>Pricing</h2><p>Live nightly rates the website charges, from your real calendar.</p><button class="btn solid" id="priceCsv" style="margin-left:auto">Download price calendar (CSV)</button></div>
+        <div class="note-box" id="priceNote">Loading…</div>
+        <div class="card"><div id="priceTable" class="data-table" style="max-height:620px"></div></div>
+      </div>
+    </section>
+
+    <!-- ---------- REVIEWS ---------- -->
+    <section id="tab-reviews" class="hidden">
+      <div class="group">
+        <div class="group-head"><h2>Reviews</h2><p>What the public Reviews page shows. Airbnb and VRBO have no feed for reviews, so copy new ones here — they appear on the site within 5 minutes.</p></div>
+        <div class="note-box" id="revHead">Loading…</div>
+        <div class="card" style="margin-bottom:12px">
+          <h3 style="margin:0 0 4px">Platform ratings</h3>
+          <div class="sub" style="margin-bottom:10px">Copy the overall rating and review count from your Airbnb / VRBO listing; the site headline combines them.</div>
+          <form id="sumForm" class="form-grid">
+            <label>Platform<select name="platform"><option value="airbnb">Airbnb</option><option value="vrbo">VRBO</option></select></label>
+            <label>Rating<input name="rating" type="number" step="0.01" min="1" max="5" required placeholder="5.0"></label>
+            <label>Review count<input name="count" type="number" min="0" required placeholder="8"></label>
+            <div class="form-actions"><button class="btn solid" type="submit">Save</button><span class="form-msg" id="sumMsg"></span></div>
+          </form>
+        </div>
+        <div class="card" style="margin-bottom:12px">
+          <h3 style="margin:0 0 10px">Add a review</h3>
+          <form id="revForm" class="form-grid">
+            <label>Platform<select name="platform"><option value="airbnb">Airbnb</option><option value="vrbo">VRBO</option><option value="direct">Direct booking</option></select></label>
+            <label>Guest name<input name="author" required maxlength="60" placeholder="Maureen R."></label>
+            <label>Location (optional)<input name="place" maxlength="80" placeholder="Anderson, SC"></label>
+            <label>Stay (optional)<input name="stayed" maxlength="80" placeholder="Stayed 5 nights · Jun 2026"></label>
+            <label>Review date<input name="reviewed_on" type="date"></label>
+            <label>Stars<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+            <label style="grid-column:1/-1">Review text — paste exactly as written<textarea name="body" required maxlength="2000" rows="3" style="width:100%"></textarea></label>
+            <div class="form-actions"><button class="btn solid" type="submit">Add review</button><span class="form-msg" id="revMsg"></span></div>
+          </form>
+        </div>
+        <div class="card"><div id="revTable" class="data-table" style="max-height:480px"></div></div>
+      </div>
+    </section>
+
     <!-- ---------- EXPENSES ---------- -->
     <section id="tab-expenses" class="hidden">
       <div class="group">
@@ -339,7 +382,7 @@ footer.foot{color:var(--muted);font-size:12px;text-align:center;padding:40px 0}
   <form id="bookingForm" method="dialog">
     <h3 id="bookingDlgTitle">Booking</h3>
     <div class="form-grid">
-      <div class="field"><label>Channel</label><select name="source"><option value="direct">Direct</option><option value="airbnb">Airbnb</option><option value="vrbo">VRBO</option><option value="other">Other</option></select></div>
+      <div class="field"><label>Channel</label><select name="source"><option value="direct">Direct</option><option value="airbnb">Airbnb</option><option value="vrbo">VRBO</option><option value="furnished_finder">Furnished Finder</option><option value="other">Other / long-term tenant</option></select></div>
       <div class="field"><label>Status</label><select name="status"><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></div>
       <div class="field"><label>Guest name</label><input name="guestName"></div>
       <div class="field"><label>Guest email</label><input name="guestEmail" type="email"></div>
@@ -367,7 +410,7 @@ try{ localStorage.setItem('hs_owner','1'); }catch(e){}
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SRC = { direct:{label:'Direct',color:'var(--src-direct)'}, airbnb:{label:'Airbnb',color:'var(--src-airbnb)'}, vrbo:{label:'VRBO',color:'var(--src-vrbo)'}, other:{label:'Other',color:'var(--src-other)'} };
+const SRC = { direct:{label:'Direct',color:'var(--src-direct)'}, airbnb:{label:'Airbnb',color:'var(--src-airbnb)'}, vrbo:{label:'VRBO',color:'var(--src-vrbo)'}, furnished_finder:{label:'Furnished Finder',color:'var(--src-ff)'}, other:{label:'Other',color:'var(--src-other)'} };
 
 // ---------- formatting ----------
 const money = (c, opts={}) => {
@@ -408,12 +451,69 @@ $('#logoutBtn').onclick = async () => { await api('logout',{method:'POST'}).catc
 // ---------- tabs ----------
 function setTab(name){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
-  ['overview','bookings','expenses','settings'].forEach(n => $('#tab-'+n).classList.toggle('hidden', n !== name));
+  ['overview','bookings','pricing','reviews','expenses','settings'].forEach(n => $('#tab-'+n).classList.toggle('hidden', n !== name));
   $('#filters').classList.toggle('hidden', name !== 'overview');
   if (name === 'bookings') loadBookings();
+  if (name === 'pricing') loadPricingTab();
+  if (name === 'reviews') loadReviews();
   if (name === 'expenses') loadExpenses();
   if (name === 'settings') loadSettings();
 }
+
+// ---------- reviews tab ----------
+const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadReviews(){
+  const r = await api('reviews').catch(() => null);
+  if (!r) { $('#revHead').textContent = 'Could not load reviews.'; return; }
+  const h = r.headline || {};
+  $('#revHead').innerHTML = h.count ? '<b>Site headline:</b> ' + h.rating.toFixed(1) + ' / 5 from ' + h.count + ' reviews' + (h.source === 'platforms' ? ' (combined platform ratings)' : ' (average of the reviews below — enter platform ratings above to use Airbnb / VRBO totals)') + '. ' + r.reviews.length + ' written review' + (r.reviews.length === 1 ? '' : 's') + ' shown.' : 'No reviews recorded yet.';
+  const label = { airbnb:'Airbnb', vrbo:'VRBO', direct:'Direct', '':'—' };
+  $('#revTable').innerHTML = '<table><thead><tr><th>Date</th><th>Source</th><th>Guest</th><th>★</th><th>Review</th><th></th></tr></thead><tbody>' + r.reviews.map(v =>
+    '<tr><td>' + escH(v.reviewed_on || '') + '</td><td>' + (label[v.platform] || '—') + '</td><td>' + escH(v.author) + '</td><td>' + v.rating + '</td><td>' + escH(v.body.slice(0, 120)) + (v.body.length > 120 ? '…' : '') +
+    '</td><td><button class="tbl-toggle" data-delrev="' + v.id + '">Delete</button></td></tr>').join('') + '</tbody></table>';
+}
+$('#revTable').addEventListener('click', async e => {
+  const b = e.target.closest('[data-delrev]'); if (!b || !confirm('Delete this review from the site?')) return;
+  await api('reviews/' + b.dataset.delrev, { method:'DELETE' }); loadReviews();
+});
+$('#revForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, m = $('#revMsg'); m.textContent = '';
+  try { await api('reviews', { method:'POST', body: JSON.stringify(Object.fromEntries(new FormData(f))) }); f.reset(); m.textContent = 'Added.'; loadReviews(); }
+  catch (err) { m.textContent = (err && err.message) || 'Could not add.'; }
+});
+$('#sumForm').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#sumMsg'); m.textContent = '';
+  try { await api('review-summary', { method:'PUT', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }); m.textContent = 'Saved.'; loadReviews(); }
+  catch (err) { m.textContent = (err && err.message) || 'Could not save.'; }
+});
+
+// ---------- pricing tab ----------
+let _market = null;
+const WHY = { demand:'High demand nearby', slow:'Slow period', 'last-minute':'Last-minute', gap:'Fills a short gap' };
+async function loadPricingTab(){
+  const note = $('#priceNote'), box = $('#priceTable');
+  try {
+    const r = await fetch('/.netlify/functions/market', { cache:'no-store' });
+    if (!r.ok) throw 0;
+    _market = await r.json();
+  } catch (e) { note.textContent = 'Could not load live rates (the calendar feeds may be unreachable). The website falls back to your regular prices and shows no urgency messages until this works.'; return; }
+  const days = Object.keys(_market.rates).sort().slice(0, 90).map(d => Object.assign({ d }, _market.rates[d]));
+  const open = days.filter(x => x.state === 'open'), up = open.filter(x => x.rate > x.base).length, down = open.filter(x => x.rate < x.base).length;
+  const avgB = open.length ? Math.round(open.reduce((a, x) => a + x.base, 0) / open.length) : 0, avgR = open.length ? Math.round(open.reduce((a, x) => a + x.rate, 0) / open.length) : 0;
+  note.innerHTML = '<b>Next 90 days (open nights):</b> regular average $' + avgB + ' → live average $' + avgR + ' · ' + up + ' nights raised, ' + down + ' lowered. Floor $' + _market.floor + ' · ceiling $' + _market.ceiling +
+    '. Holiday rules are never adjusted. Airbnb and VRBO do not accept price changes from here — copy these rates into their calendars (or connect a tool like PriceLabs) so the platforms do not undercut your direct site. Change limits in <code>pricing.json</code> → <code>dynamic</code>.';
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  box.innerHTML = '<table><thead><tr><th>Date</th><th>Status</th><th style="text-align:right">Regular</th><th style="text-align:right">Live rate</th><th>Why</th></tr></thead><tbody>' +
+    days.map(x => '<tr><td>' + fmt(x.d) + '</td><td>' + x.state + '</td><td style="text-align:right">$' + x.base + '</td><td style="text-align:right"><b>' +
+      (x.state === 'open' ? '$' + x.rate : '—') + '</b></td><td>' + (x.state === 'open' ? (x.tags.map(t => WHY[t] || t).join(', ') || '—') : '') + '</td></tr>').join('') + '</tbody></table>';
+}
+$('#priceCsv').onclick = () => {
+  if (!_market) return;
+  const rows = ['date,status,regular_rate,live_rate,reason'].concat(Object.keys(_market.rates).sort().slice(0, 180).map(d => {
+    const x = _market.rates[d]; return [d, x.state, x.base, x.state === 'open' ? x.rate : '', '"' + x.tags.join(' + ') + '"'].join(',');
+  }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type:'text/csv' })); a.download = 'hillshire-price-calendar.csv'; a.click();
+};
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) setTab(g.dataset.goto); });
 
@@ -643,6 +743,7 @@ function render(m){
     { label:'Avg visit length', value: dur(T.avgSessionMs), sub:'Time the site was on screen' },
     { label:'Bounce rate', value: pct(T.bounceRatePct,0), sub:'Visits that saw only one page' },
     { label:'Booking conversion', value: pct(T.conversionPct, 2), sub:'Direct bookings ÷ visitors' },
+    { label:'10-min offer', value: num(T.offer.started), sub:`<b>${num(T.offer.atCheckout)}</b> started checkout while it was active` },
     { label:'Sent to Airbnb / VRBO', value: num(T.outbound.airbnb + T.outbound.vrbo), sub:`<b>${T.outbound.airbnb}</b> Airbnb · <b>${T.outbound.vrbo}</b> VRBO · ${T.outbound.inquiry} texts/emails` },
   ]);
 
@@ -655,10 +756,9 @@ function render(m){
   const f0 = T.funnel[0].visitors;
   barList($('#funnel'), T.funnel.map(s => ({ name: s.step, value: s.visitors, display: num(s.visitors), extra: f0 ? pct(s.visitors/f0*100, s.visitors/f0 < .1 ? 1 : 0) : '' })), { empty:'No visitors yet.', max: f0 || 1 });
 
-  const pageName = p => ({ '/':'Home', '/welcome':'Guest welcome' }[p] || p);
+  const pageName = p => ({ '/':'Home', '/the-home':'The Home', '/gallery':'Gallery', '/reviews':'Reviews', '/book':'Book', '/club':'Club', '/welcome':'Guest welcome' }[p] || p);
   barList($('#pages'), T.pages.map(p => ({ name: pageName(p.path), value: p.avg_ms, display: dur(p.avg_ms), extra: num(p.views) + ' views' })), { empty:'No page views yet.' });
-  const homeViews = T.pages.find(p => p.path === '/')?.views || 0;
-  barList($('#sections'), T.sections.map(s => ({ name: s.section, value: homeViews ? s.total_ms/homeViews : s.avg_ms, display: dur(homeViews ? s.total_ms/homeViews : s.avg_ms), extra: homeViews ? pct(s.views/homeViews*100,0) + ' reach' : '' })), { empty:'No section data yet.' });
+  barList($('#sections'), T.sections.map(s => ({ name: s.section, value: s.avg_ms, display: dur(s.avg_ms), extra: num(s.views) + ' views' })), { empty:'No section data yet.' });
   const tv = T.visitors || 1;
   barList($('#sources'), T.sources.map(s => ({ name: s.source, value: s.visitors, display: num(s.visitors), extra: pct(s.visitors/tv*100,0) })), { empty:'No visitors yet.' });
   barList($('#devices'), T.devices.map(s => ({ name: s.device[0].toUpperCase()+s.device.slice(1), value: s.visitors, display: num(s.visitors), extra: pct(s.visitors/tv*100,0) })), { empty:'No visitors yet.' });

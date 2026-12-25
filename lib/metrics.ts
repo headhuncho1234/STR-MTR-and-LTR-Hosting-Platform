@@ -135,7 +135,7 @@ export async function computeMetrics(from: string, to: string) {
   );
   const sections = rowsOf<{ section: string; total_ms: number; avg_ms: number; views: number }>(
     await db.execute(sql`select key as section, sum(value::int)::float as total_ms, avg(value::int)::float as avg_ms, count(*)::int as views
-      from page_views, jsonb_each_text(sections) where ${range} and path = '/' group by key order by total_ms desc`),
+      from page_views, jsonb_each_text(sections) where ${range} group by key order by total_ms desc`),
   );
   const sources = rowsOf<{ source: string; visitors: number }>(
     await db.execute(sql`select source, count(distinct visitor_id)::int as visitors from page_views where ${range}
@@ -222,6 +222,7 @@ export async function computeMetrics(from: string, to: string) {
         { step: "Booked direct", visitors: directMade },
       ],
       outbound: { airbnb: ev.airbnb_click || 0, vrbo: ev.vrbo_click || 0, inquiry: ev.inquiry || 0 },
+      offer: { started: ev.offer_start || 0, atCheckout: ev.offer_checkout || 0 },
     },
     settings: s,
   };

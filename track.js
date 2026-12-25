@@ -31,7 +31,9 @@
   function nameOf(el){
     if (el.tagName === 'FOOTER') return 'Footer';
     if (el.id) return labels[el.id] || el.id;
-    return el.className === 'inside' ? "What's inside" : (el.className || 'Section');
+    var cn = String(el.className || '').split(' ')[0];
+    var byClass = { inside:"What's inside", 'page-head':'Page header', explore:'Explore links', 'book-cta':'Book button' };
+    return byClass[cn] || cn || 'Section';
   }
   function activeSection(){
     if (document.querySelector('.bmodal.open, .rmodal.open')) return 'Booking window';
@@ -61,11 +63,12 @@
   // ---- booking funnel ----
   var once = {};
   function ev(name){ if (once[name]) return; once[name] = 1; send({ t:'ev', name:name, path:path }); }
+  window.hsTrack.event = ev;   // lets site.js record the timed-offer events
   document.addEventListener('click', function(e){
     var el = e.target.closest ? e.target.closest('a,button') : null;
     if (!el) return;
     var oc = el.getAttribute('onclick') || '';
-    if (el.id === 'stickyBook' || oc.indexOf('openBook') > -1) ev('book_open');
+    if (el.id === 'stickyBook' || el.hasAttribute('data-reserve') || oc.indexOf('openBook') > -1) ev('book_open');
     else if (el.id === 'reserveBtn') ev('reserve_click');
     else if (el.id === 'rConfirm' && !el.classList.contains('disabled')) ev('checkout_start');
     else if (el.id === 'textBtn' || el.id === 'inquireLink') ev('inquiry');

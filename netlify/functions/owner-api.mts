@@ -5,6 +5,8 @@ import { bookings, expenses, settings, type OwnerSettings } from "../../db/schem
 import { checkPassword, clearCookie, isConfigured, isOwner, sessionCookie } from "../../lib/auth.js";
 import { computeMetrics, DEFAULT_SETTINGS, getSettings } from "../../lib/metrics.js";
 import { syncBookings } from "../../lib/sync.js";
+import { sql } from "drizzle-orm";
+import { ensureReviews, headline, listReviews, listSummary, reviewInput } from "../../lib/reviews.js";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
@@ -12,7 +14,7 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const cents = (v: unknown) => Math.round((Number(v) || 0) * 100);
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
-const SOURCES = ["direct", "airbnb", "vrbo", "other"];
+const SOURCES = ["direct", "airbnb", "vrbo", "furnished_finder", "other"];
 
 function bookingInput(b: Record<string, unknown>) {
   if (!isDate(b.checkin) || !isDate(b.checkout) || b.checkout <= b.checkin) return null;
@@ -85,6 +87,35 @@ export default async (req: Request) => {
         .returning();
       return json(row, 201);
     }
+  }
+
+  if (resource === "reviews") {
+    await ensureReviews();
+    if (req.method === "GET") { const [reviews, summary] = await Promise.all([listReviews(), listSummary()]); return json({ reviews, summary, headline: headline(reviews, summary) }); }
+    if (req.method === "DELETE" && id) { await db.execute(sql`delete from reviews where id = ${id}`); return json({ ok: true }); }
+    if (req.method === "POST") {
+      const body = await req.json().catch(() => null);
+      const list = Array.isArray(body) ? body : [body];
+      let added = 0, skipped = 0;
+      for (const b of list) {
+        const r = b && typeof b === "object" ? reviewInput(b as Record<string, unknown>) : null;
+        if (!r) { skipped++; continue; }
+        const res: any = await db.execute(sql`insert into reviews (platform, author, place, stayed, reviewed_on, rating, body, verified)
+          values (${r.platform}, ${r.author}, ${r.place}, ${r.stayed}, ${r.reviewed_on}, ${r.rating}, ${r.body}, ${r.verified}) on conflict do nothing returning id`);
+        (Array.isArray(res) ? res.length : res.rows?.length) ? added++ : skipped++;
+      }
+      if (!added && skipped) return json({ error: "Nothing added — a review needs a name, rating 1–5 and text (or it already exists).", added, skipped }, 400);
+      return json({ ok: true, added, skipped }, 201);
+    }
+  }
+  if (resource === "review-summary" && req.method === "PUT") {
+    await ensureReviews();
+    const b = await req.json().catch(() => ({}));
+    const platform = String(b.platform), rating = Number(b.rating), count = Math.round(Number(b.count));
+    if (!["airbnb", "vrbo"].includes(platform) || !(rating >= 1 && rating <= 5) || !(count >= 0)) return json({ error: "Platform, rating (1–5) and review count are required." }, 400);
+    await db.execute(sql`insert into review_summary (platform, rating, count) values (${platform}, ${rating}, ${count})
+      on conflict (platform) do update set rating = excluded.rating, count = excluded.count, updated_at = now()`);
+    return json({ ok: true });
   }
 
   if (resource === "settings") {
