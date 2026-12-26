@@ -6,6 +6,7 @@ import { checkPassword, clearCookie, isConfigured, isOwner, sessionCookie } from
 import { computeMetrics, DEFAULT_SETTINGS, getSettings } from "../../lib/metrics.js";
 import { syncBookings } from "../../lib/sync.js";
 import { sql } from "drizzle-orm";
+import { checkLease, deleteLease, ensureMidterm, extendOpenEnded, getPayments, getTerms, payStatus, readLease, rebuildSchedule, removeMidterm, saveLease, saveTerms, summaryFor, termsInput, updatePayment } from "../../lib/midterm.js";
 import { ensureReviews, headline, listReviews, listSummary, reviewInput } from "../../lib/reviews.js";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -14,6 +15,7 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const cents = (v: unknown) => Math.round((Number(v) || 0) * 100);
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const todayET = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 const SOURCES = ["direct", "airbnb", "vrbo", "furnished_finder", "other"];
 
 function bookingInput(b: Record<string, unknown>) {
@@ -63,6 +65,7 @@ export default async (req: Request) => {
   if (resource === "bookings") {
     if (req.method === "GET") return json(await db.select().from(bookings).orderBy(desc(bookings.checkin)).limit(500));
     if (req.method === "DELETE" && id) {
+      await removeMidterm(id); // mid-term schedule, terms and the private lease file go with the booking
       await db.delete(bookings).where(eq(bookings.id, id));
       return json({ ok: true });
     }
@@ -87,6 +90,50 @@ export default async (req: Request) => {
         .returning();
       return json(row, 201);
     }
+  }
+
+  // ---- mid-term stays: lease terms, rent schedule, private lease file ----
+  if (resource === "midterm" && req.method === "GET") {
+    await extendOpenEnded(todayET());
+    return json(await summaryFor(todayET()));
+  }
+  if (resource === "terms" && id) {
+    if (req.method === "GET") {
+      const terms = await getTerms(id);
+      if (!terms) return json({ terms: null, payments: [] });
+      const today = todayET();
+      const payments = (await getPayments(id)).map((p) => ({ ...p, status: payStatus(p, terms.grace_days, today) }));
+      return json({ terms, payments });
+    }
+    if (req.method === "PUT") {
+      const t = termsInput(await req.json().catch(() => ({})));
+      if ("error" in t && t.error) return json({ error: t.error }, 400);
+      try { await saveTerms(id, t as never, todayET()); } catch (e) { return json({ error: (e as Error).message }, 400); }
+      return json({ ok: true });
+    }
+    if (req.method === "DELETE") { await removeMidterm(id); return json({ ok: true }); }
+  }
+  if (resource === "terms-rebuild" && id && req.method === "POST") { await rebuildSchedule(id, todayET()); return json({ ok: true }); }
+  if (resource === "payments" && id && req.method === "PUT") {
+    await updatePayment(id, await req.json().catch(() => ({})));
+    return json({ ok: true });
+  }
+  if (resource === "lease" && id) {
+    await ensureMidterm();
+    if (req.method === "GET") {
+      const f = await readLease(id);
+      if (!f) return json({ error: "No lease on file." }, 404);
+      return new Response(f.data, { headers: { "content-type": f.mime, "content-disposition": `attachment; filename="${f.name.replace(/"/g, "")}"`,
+        "x-content-type-options": "nosniff", "cache-control": "private, no-store" } });
+    }
+    if (req.method === "PUT") {
+      const b = await req.json().catch(() => ({}));
+      const f = checkLease(String(b.name || ""), String(b.data || ""));
+      if ("error" in f) return json({ error: f.error }, 400);
+      try { await saveLease(id, f); } catch (e) { return json({ error: (e as Error).message }, 400); }
+      return json({ ok: true, name: f.name });
+    }
+    if (req.method === "DELETE") { await deleteLease(id); return json({ ok: true }); }
   }
 
   if (resource === "reviews") {

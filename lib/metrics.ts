@@ -1,5 +1,6 @@
 import { and, gte, lt, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
+import { midtermForMetrics } from "./midterm.js";
 import { bookings, expenses, settings, type OwnerSettings } from "../db/schema.js";
 
 export const DEFAULT_SETTINGS: OwnerSettings = {
@@ -65,23 +66,37 @@ export async function computeMetrics(from: string, to: string) {
   }
   const bySource: Record<string, { stays: number; nights: number; revenueCents: number }> = {};
 
+  // Mid-term stays: rent counts in the period it COVERS (each rent period spread over its own nights). The security
+  // deposit lives only in stay_terms and is never revenue, a fee or a tax. Short-term stays below are unchanged.
+  const mid = await midtermForMetrics();
+  const midRent = new Map<number, { s: number; e: number; perNight: number }[]>();
+  for (const p of mid.pays) {
+    const n = Math.max(1, Math.round((toMs(p.period_end) - toMs(p.period_start)) / DAY));
+    const arr = midRent.get(p.booking_id) || [];
+    arr.push({ s: toMs(p.period_start), e: toMs(p.period_end), perNight: p.amount_cents / n });
+    midRent.set(p.booking_id, arr);
+  }
+  const rentOn = (id: number, t: number) => (midRent.get(id) || []).reduce((a, r) => a + (t >= r.s && t < r.e ? r.perNight : 0), 0);
+
   // Revenue is spread evenly over each stay's nights so a period only counts the nights inside it.
   for (const b of overlapping) {
-    const perNightGross = b.nights ? b.grossCents / b.nights : 0;
-    const perNightTax = b.nights ? b.taxCents / b.nights : 0;
-    const perNightFee = b.nights ? estimatedFeeCents(b, s) / b.nights : 0;
+    const isMid = mid.terms.has(b.id);
+    const perNightGross = !isMid && b.nights ? b.grossCents / b.nights : 0;
+    const perNightTax = !isMid && b.nights ? b.taxCents / b.nights : 0;
+    const perNightFee = b.nights ? estimatedFeeCents(b, s) / (isMid && mid.terms.get(b.id) ? 30 : b.nights) : 0;
     const src = (bySource[b.source] ||= { stays: 0, nights: 0, revenueCents: 0 });
     if (b.checkin >= from) src.stays++;
     for (let t = Math.max(toMs(b.checkin), fromMs); t < Math.min(toMs(b.checkout), toMsEx); t += DAY) {
+      const dayGross = isMid ? rentOn(b.id, t) : perNightGross;
       nightsBooked++;
-      grossCents += perNightGross;
+      grossCents += dayGross;
       taxCents += perNightTax;
       feeCents += perNightFee;
       weekdayBooked[new Date(t).getUTCDay()]++;
       src.nights++;
-      src.revenueCents += perNightGross - perNightTax;
+      src.revenueCents += dayGross - perNightTax;
       const m = monthly.get(iso(t).slice(0, 7));
-      if (m) { m.nights++; m.revenueCents += perNightGross - perNightTax; }
+      if (m) { m.nights++; m.revenueCents += dayGross - perNightTax; }
     }
   }
   const roomRevenueCents = grossCents - taxCents;
@@ -173,7 +188,7 @@ export async function computeMetrics(from: string, to: string) {
       nightsBooked,
       nightsAvailable: days,
       occupancyPct: (nightsBooked / days) * 100,
-      avgLengthOfStay: arrivals.length ? arrivals.reduce((a, b) => a + b.nights, 0) / arrivals.length : 0,
+      avgLengthOfStay: arrivals.filter((b) => !mid.terms.get(b.id)).length ? arrivals.filter((b) => !mid.terms.get(b.id)).reduce((a, b) => a + b.nights, 0) / arrivals.filter((b) => !mid.terms.get(b.id)).length : 0,
       avgGuests: arrivals.filter((b) => b.guests).length
         ? arrivals.filter((b) => b.guests).reduce((a, b) => a + b.guests, 0) / arrivals.filter((b) => b.guests).length
         : 0,

@@ -145,6 +145,47 @@ tr:last-child td{border-bottom:0}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:24px;width:min(680px,92vw);margin:auto}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog h3{font-size:26px;margin-bottom:16px}
+
+dialog.lease{width:min(760px,100vw);height:100vh;max-height:100vh;margin:0 0 0 auto;border-radius:0;border-width:0 0 0 1px;padding:0;overflow:hidden;display:none;flex-direction:column}
+dialog.lease[open]{display:flex}
+.lease form{display:flex;flex-direction:column;min-height:0;flex:1}
+.lh{display:flex;align-items:center;gap:14px;padding:18px 26px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lh h3{margin:0;font-size:26px}.lh .sub{color:var(--muted);font-size:13px}
+.lh .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.lbody{overflow:auto;padding:22px 26px 26px;flex:1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.tile{background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.tile .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-size:22px;margin-top:4px;font-family:"Cormorant Garamond",serif}
+.tile .n{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tile.warn .v{color:#ff8b80}.tile.ok .v{color:#7ed39a}
+.lgrid{display:block}
+.col{display:flex;flex-direction:column;gap:18px}
+.lcard{background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.lcard h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);font-weight:500;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.lcard h4 .muted{text-transform:none;letter-spacing:0;font-weight:400}
+.lcard .form-grid{grid-template-columns:1fr 1fr;gap:12px}
+.lcard .full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)}.chk input{width:auto}
+.st{display:inline-block;font-size:10.5px;padding:2px 9px;border-radius:10px;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.st.paid{color:#7ed39a;border-color:#2f6b45;background:rgba(63,178,127,.08)}.st.late{color:#ff8b80;border-color:#7a3530;background:rgba(230,103,103,.08)}
+.st.due{color:var(--text-2)}.st.partial{color:#e6c177;border-color:#6b5a2f}.st.upcoming{color:var(--muted)}.st.active{color:#7ed39a;border-color:#2f6b45}.st.ended{color:var(--muted)}
+table.led{width:100%;border-collapse:collapse;font-size:13px}
+table.led th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.led td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.led tfoot td{border-bottom:0;padding-top:12px}
+table.led .num{text-align:right;font-variant-numeric:tabular-nums}
+.drop{border:1.5px dashed var(--line);border-radius:6px;padding:22px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;transition:.2s}
+.drop:hover,.drop.on{border-color:var(--gold);color:var(--text)}
+.drop b{color:var(--gold);font-weight:500}
+.doc{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.doc .ic{width:34px;height:40px;border-radius:4px;background:#3a2a2a;color:#ff8b80;font-size:10px;font-weight:600;display:grid;place-items:center}
+.doc .ic.w{background:#1f2c44;color:#8fb4ff}
+.doc .nm{font-size:13.5px;color:var(--text)}.doc .mt{font-size:12px;color:var(--muted)}
+.doc .btns{margin-left:auto;display:flex;gap:6px}
+.tag-mid{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#c9a96a;border:1px solid #6b5a2f;border-radius:10px;padding:1px 7px;margin-left:6px}
+.leases-empty{padding:18px;color:var(--muted);font-size:13px}
+@media(max-width:600px){.lcard .form-grid{grid-template-columns:1fr}}
 footer.foot{color:var(--muted);font-size:12px;text-align:center;padding:40px 0}
 @media(max-width:760px){.top .wrap{flex-wrap:wrap;height:auto;padding:12px 24px}.tabs{margin-left:0;order:3;width:100%;overflow:auto}.period-label{margin-left:0;width:100%}}
 </style>
@@ -283,7 +324,8 @@ footer.foot{color:var(--muted);font-size:12px;text-align:center;padding:40px 0}
     <!-- ---------- BOOKINGS ---------- -->
     <section id="tab-bookings" class="hidden">
       <div class="group">
-        <div class="group-head"><h2>Bookings</h2><p>Every stay across all channels.</p><button class="btn solid" id="addBooking" style="margin-left:auto">+ Add booking</button></div>
+        <div class="group-head"><h2>Bookings</h2><p>Every stay across all channels.</p><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="addBooking">+ Add booking</button><button class="btn solid" id="addLease">+ Add mid-term lease</button></span></div>
+        <div class="card" style="margin-bottom:18px"><div class="group-head" style="padding:16px 18px 0"><h2 style="font-size:20px">Mid-term leases</h2><p>Monthly-rent stays: rent schedule, deposit and lease document.</p></div><div id="leasesTable"></div></div>
         <div class="note-box"><b>Direct bookings</b> paid through Stripe import automatically with full amounts. <b>Airbnb and VRBO</b> stays import from your calendar feeds every hour, but those feeds don't include payouts — click <b>Edit</b> on each one to enter what the guest paid so revenue, ADR and ROI are accurate.</div>
         <div class="card"><div id="bookingsTable"></div></div>
       </div>
@@ -398,7 +440,53 @@ footer.foot{color:var(--muted);font-size:12px;text-align:center;padding:40px 0}
     <div class="form-actions">
       <button class="btn solid" value="save" type="submit">Save</button>
       <button class="btn" value="cancel" type="button" id="bookingCancel">Cancel</button>
+      <button class="btn hidden" type="button" id="toLease" style="margin-left:auto">Convert to mid-term lease →</button>
       <span class="form-msg" id="bookingMsg"></span>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="leaseDlg" class="lease">
+  <form id="leaseForm" method="dialog">
+    <div class="lh">
+      <div><div class="sub" style="font-size:15px;color:var(--text)">11 Hillshire Drive</div><div class="sub">Cartersville, GA 30120</div><h3 id="lTitle" style="margin:6px 0 2px">New mid-term lease</h3><div class="sub" id="lSub"></div></div>
+      <span id="lStatus"></span>
+      <div class="acts"><span class="form-msg" id="lMsg"></span><button class="btn" type="button" id="lCancel">Close</button><button class="btn solid" type="submit" id="lSave">Save lease</button></div>
+    </div>
+    <div class="lbody">
+      <div class="tiles" id="lTiles"></div>
+      <div class="lgrid">
+          <div class="lcard" style="margin-bottom:16px"><h4>Tenant</h4><div class="form-grid">
+            <div class="field full"><label>Tenant name</label><input name="guestName" required></div>
+            <div class="field"><label>Email</label><input name="guestEmail" type="email"></div>
+            <div class="field"><label>Occupants</label><input name="guests" type="number" min="1"></div>
+            <div class="field"><label>Source</label><select name="source"><option value="other">Direct / other</option><option value="furnished_finder">Furnished Finder</option><option value="airbnb">Airbnb</option><option value="vrbo">VRBO</option></select></div>
+            <div class="field"><label>Status</label><select name="status"><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></div>
+          </div></div>
+          <div class="lcard" style="margin-bottom:16px"><h4>Lease terms</h4><div class="form-grid">
+            <div class="field"><label>Lease type</label><select name="lease_type"><option value="fixed">Fixed term</option><option value="month_to_month">Month to month</option></select></div>
+            <div class="field" id="lNotice"><label>Notice period (days)</label><input name="notice_days" type="number" min="0" value="30"></div>
+            <div class="field"><label>Move-in</label><input name="checkin" type="date" required></div>
+            <div class="field"><label id="lCoLbl">Move-out</label><input name="checkout" type="date"></div>
+            <div class="field"><label>Monthly rent ($)</label><input name="rent" type="number" step="0.01" min="0" required></div>
+            <div class="field"><label>Rent periods</label><select name="basis"><option value="anniversary">From move-in day</option><option value="calendar">Calendar months</option></select></div>
+            <div class="field full help" id="lBasisHelp" style="margin-top:-4px"></div>
+            <label class="chk full"><input type="checkbox" name="utilities_included"> Utilities included in rent</label>
+          </div></div>
+          <div class="lcard" style="margin-bottom:16px"><h4>Rent ledger</h4><div id="lLedger"></div></div>
+          <div class="lcard" style="margin-bottom:16px"><h4>Lease agreement <span class="muted">— PDF or Word · private to you</span></h4><div id="lDocs"></div></div>
+          <div class="lcard" style="margin-bottom:16px"><h4>Security deposit <span class="muted">— held for the tenant, never revenue</span></h4><div class="form-grid">
+            <div class="field"><label>Amount ($)</label><input name="deposit" type="number" step="0.01" min="0"></div>
+            <div class="field"><label>Date received</label><input name="deposit_received_on" type="date"></div>
+            <div class="field"><label>Date returned</label><input name="deposit_returned_on" type="date"></div>
+            <div class="field"><label>Amount returned ($)</label><input name="deposit_returned" type="number" step="0.01" min="0"></div>
+          </div></div>
+          <div class="lcard" style="margin-bottom:16px"><h4>Late fees</h4><div class="form-grid">
+            <div class="field"><label>Late fee ($)</label><input name="late_fee" type="number" step="0.01" min="0"></div>
+            <div class="field"><label>Grace period (days)</label><input name="grace_days" type="number" min="0" value="0"></div>
+          </div></div>
+          <div class="lcard" style="margin-bottom:16px"><h4>Notes</h4><textarea name="notes" rows="3" style="width:100%"></textarea></div>
+      </div>
     </div>
   </form>
 </dialog>
@@ -768,8 +856,12 @@ let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTime
 
 // ---------- bookings ----------
 let bookingRows = [];
+let midSum = {};
+const OPEN_END = '2099-12-31';
 async function loadBookings(){
   bookingRows = await api('bookings');
+  midSum = await api('midterm').catch(() => ({}));
+  renderLeases();
   if (bookingRows.length) earliest = bookingRows.reduce((a,b) => b.checkin < a ? b.checkin : a, bookingRows[0].checkin);
   const el = $('#bookingsTable');
   if (!bookingRows.length){ el.innerHTML = '<div class="empty">No bookings yet. Click “Sync bookings” or add one manually.</div>'; return; }
@@ -778,13 +870,13 @@ async function loadBookings(){
     const lead = b.bookedAt ? Math.max(0, Math.round((new Date(b.checkin+'T00:00:00') - new Date(b.bookedAt)) / 864e5)) : null;
     const room = b.grossCents - b.taxCents;
     return `<tr class="${b.status === 'cancelled' ? 'strike' : ''}">
-      <td>${esc(b.guestName || '—')}${b.status === 'cancelled' ? ' <span class="muted">(cancelled)</span>' : ''}</td>
+      <td>${esc(b.guestName || '—')}${midSum[b.id] ? '<span class="tag-mid">Mid-term</span>' : ''}${b.status === 'cancelled' ? ' <span class="muted">(cancelled)</span>' : ''}</td>
       <td><span class="pill"><i style="background:${(SRC[b.source]||SRC.other).color}"></i>${(SRC[b.source]||SRC.other).label}</span></td>
-      <td>${nice(b.checkin)}</td><td>${nice(b.checkout)}</td><td class="num">${b.nights}</td><td class="num">${b.guests || '—'}</td>
+      <td>${nice(b.checkin)}</td><td>${b.checkout === OPEN_END ? '<span class="muted">No end date</span>' : nice(b.checkout)}</td><td class="num">${b.checkout === OPEN_END ? '—' : b.nights}</td><td class="num">${b.guests || '—'}</td>
       <td>${b.bookedAt ? nice(b.bookedAt.slice(0,10)) : '<span class="muted">unknown</span>'}</td>
       <td class="num">${lead == null ? '—' : lead + 'd'}</td>
-      <td class="num">${b.grossCents ? money(b.grossCents) : '<span class="muted">not entered</span>'}</td>
-      <td class="num">${room > 0 && b.nights ? money(room/b.nights) : '—'}</td>
+      <td class="num">${midSum[b.id] ? money(midSum[b.id].scheduledCents) + ' <span class="muted">rent</span>' : (b.grossCents ? money(b.grossCents) : '<span class="muted">not entered</span>')}</td>
+      <td class="num">${midSum[b.id] ? '—' : (room > 0 && b.nights ? money(room/b.nights) : '—')}</td>
       <td class="num" style="white-space:nowrap"><button class="btn sm" data-edit="${b.id}">Edit</button> <button class="btn sm danger" data-del="${b.id}">Delete</button></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
@@ -794,6 +886,7 @@ function openBooking(b){
   editingId = b ? b.id : null;
   $('#bookingDlgTitle').textContent = b ? 'Edit booking' : 'Add booking';
   $('#bookingMsg').textContent = '';
+  $('#toLease').classList.toggle('hidden', !b); $('#toLease').onclick = () => { dlg.close(); openLease(b); };
   const v = b || { source:'airbnb', status:'confirmed' };
   bf.source.value = v.source; bf.status.value = v.status;
   bf.guestName.value = v.guestName || ''; bf.guestEmail.value = v.guestEmail || '';
@@ -804,6 +897,155 @@ function openBooking(b){
   dlg.showModal();
 }
 $('#addBooking').onclick = () => openBooking(null);
+$('#addLease').onclick = () => openLease(null);
+
+// ================= Mid-term lease workspace =================
+const ldlg = $('#leaseDlg'), lf = $('#leaseForm');
+let leaseId = null, leaseData = null;
+const today = () => ymd(new Date());
+const dayBefore = d => new Date(new Date(d + 'T00:00:00').getTime() - 864e5).toISOString().slice(0, 10);
+function leaseStatus(b, ms){
+  const t = today(); if (b.status === 'cancelled') return ['ended', 'Cancelled'];
+  if (ms && ms.lateCents) return ['late', 'Rent late'];
+  if (b.checkin > t) return ['upcoming', 'Upcoming'];
+  if (b.checkout !== OPEN_END && b.checkout <= t) return ['ended', 'Ended'];
+  return ['active', 'Active'];
+}
+function renderLeases(){
+  const rows = bookingRows.filter(b => midSum[b.id]); const el = $('#leasesTable');
+  if (!rows.length){ el.innerHTML = '<div class="leases-empty">No mid-term leases yet. Click “+ Add mid-term lease”.</div>'; return; }
+  el.innerHTML = `<div style="overflow:auto"><table><thead><tr><th>Tenant</th><th>Lease term</th><th class="num">Rent / mo</th><th class="num">Collected</th><th class="num">Outstanding</th><th>Next due</th><th class="num">Deposit held</th><th>Lease</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(b => { const m = midSum[b.id], st = leaseStatus(b, m);
+    return `<tr><td>${esc(b.guestName || '—')}</td>
+      <td>${nice(b.checkin)} – ${m.openEnded ? '<span class="muted">month to month</span>' : nice(b.checkout)}</td>
+      <td class="num">${m.rentCents != null ? money(m.rentCents) : '—'}</td>
+      <td class="num">${money(m.collectedCents)}</td><td class="num">${money(m.scheduledCents - m.collectedCents)}</td>
+      <td>${m.nextDue ? nice(m.nextDue) : '—'}</td><td class="num">${money(m.depositHeldCents)}</td>
+      <td>${m.hasLease ? '📄' : '<span class="muted">none</span>'}</td>
+      <td><span class="st ${st[0]}">${st[1]}</span></td>
+      <td class="num" style="white-space:nowrap"><button class="btn sm" data-lease="${b.id}">Open</button></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+$('#leasesTable').addEventListener('click', e => { const o = e.target.closest('[data-lease]'); if (o) openLease(bookingRows.find(b => b.id == o.dataset.lease)); });
+const setBasisHelp = () => {
+  const mtm = lf.lease_type.value === 'month_to_month';
+  $('#lNotice').classList.toggle('hidden', !mtm);
+  $('#lCoLbl').textContent = mtm ? 'Move-out (blank = no end date)' : 'Move-out';
+  $('#lBasisHelp').textContent = lf.basis.value === 'anniversary'
+    ? 'Each rent period starts on the move-in day (e.g. Jan 20 → Feb 19). A short last period is prorated by nights ÷ days in its month.'
+    : 'Rent runs on calendar months; a partial first and last month are prorated by nights ÷ days in that month.';
+};
+lf.lease_type.onchange = setBasisHelp; lf.basis.onchange = setBasisHelp;
+function tiles(terms, pays){
+  const sched = pays.reduce((a, p) => a + p.amount_cents, 0), got = pays.reduce((a, p) => a + (p.paid_on ? (p.paid_cents ?? p.amount_cents) : 0), 0);
+  const late = pays.filter(p => p.status === 'late').reduce((a, p) => a + p.amount_cents, 0);
+  const held = terms && terms.deposit_received_on ? Math.max(0, terms.deposit_cents - (terms.deposit_returned_cents || 0)) : 0;
+  const T = (k, v, n, c = '') => `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n || '&nbsp;'}</div></div>`;
+  const paid = pays.filter(p => p.paid_on).sort((x, y) => y.paid_on.localeCompare(x.paid_on))[0];
+  const nxt = pays.filter(p => !p.paid_on).sort((x, y) => (x.due_on || '').localeCompare(y.due_on || ''))[0];
+  const dueTxt = p => !p ? '' : (p.due_on ? 'Due on ' + nice(p.due_on) : 'Due at signing');
+  $('#lTiles').innerHTML = T('Last completed payment', paid ? money(paid.paid_cents ?? paid.amount_cents, { cents: true }) : '—', paid ? 'Received ' + nice(paid.paid_on) : 'None received yet', paid ? 'ok' : '')
+    + T('Next payment', nxt ? money(nxt.amount_cents, { cents: true }) : '—', nxt ? dueTxt(nxt) + (nxt.status === 'late' ? ' · late' : '') : 'All paid', nxt && nxt.status === 'late' ? 'warn' : '')
+    + T('Collected / total rent', money(got) + ' <span style="font-size:14px;color:var(--muted)">of ' + money(sched) + '</span>', late ? money(late) + ' late' : (terms && terms.utilities_included ? 'Utilities included' : ''), late ? 'warn' : '')
+    + T('Security deposit held', money(held), terms && terms.deposit_cents && !terms.deposit_received_on ? money(terms.deposit_cents) + ' not yet received' : 'Not counted as revenue');
+}
+function renderLedger(){
+  const el = $('#lLedger');
+  if (!leaseId || !leaseData || !leaseData.terms){ el.innerHTML = '<div class="muted" style="font-size:13px">Save the lease to generate the rent schedule from the dates and monthly rent.</div>'; tiles(null, []); return; }
+  const { terms, payments } = leaseData, last = payments.length - 1, co = lf.checkout.value;
+  const total = payments.reduce((a, p) => a + p.amount_cents, 0);
+  el.innerHTML = `<div style="overflow:auto"><table class="led"><thead><tr><th>Period covered</th><th>Due</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+    ${payments.map((p, i) => { const end = (i === last && co && co !== OPEN_END) ? co : dayBefore(p.period_end);
+      return `<tr><td>${niceShort(p.period_start)} – ${niceShort(end)}${p.amount_cents !== terms.rent_cents ? ' <span class="muted">(prorated)</span>' : ''}</td>
+      <td>${p.due_on ? niceShort(p.due_on) : '<span class="muted">At signing</span>'}</td><td class="num">${money(p.amount_cents, { cents: true })}</td>
+      <td><span class="st ${p.status}">${p.status}</span>${p.status === 'late' && terms.late_fee_cents ? `<div class="muted" style="font-size:11px;margin-top:3px">+ ${money(terms.late_fee_cents)} late fee</div>` : ''}${p.paid_on ? `<div class="muted" style="font-size:11px;margin-top:3px">paid ${niceShort(p.paid_on)}</div>` : ''}</td>
+      <td class="num">${p.paid_on ? `<button type="button" class="btn sm" data-undo="${p.id}">Undo</button>` : `<input type="date" value="${today()}" data-paydate="${p.id}" style="width:auto;padding:5px 6px;font-size:12px;margin-right:6px;color-scheme:dark"><button type="button" class="btn sm" data-pay="${p.id}">Mark paid</button>`}</td></tr>`; }).join('')}
+    </tbody><tfoot><tr><td colspan="2"><b>Total rent</b></td><td class="num"><b>${money(total, { cents: true })}</b></td><td colspan="2"></td></tr></tfoot></table></div>
+    <div class="help" style="margin-top:10px">Rent counts as revenue in the period it covers. The security deposit is never counted as revenue or a fee.${terms.open_ended ? ' No end date is set, so the next month is added automatically and these dates stay blocked on the calendar until you enter a move-out date.' : ''}</div>`;
+  tiles(terms, payments);
+}
+$('#lLedger').addEventListener('click', async e => {
+  const pay = e.target.closest('[data-pay]'), undo = e.target.closest('[data-undo]'); if (!pay && !undo) return;
+  const id = (pay || undo).dataset.pay || undo.dataset.undo, p = leaseData.payments.find(x => x.id == id);
+  const paidOn = pay ? ($(`[data-paydate="${id}"]`).value || '') : '';
+  if (pay && !/^\d{4}-\d{2}-\d{2}$/.test(paidOn)) return;
+  await api('payments/' + id, { method: 'PUT', body: { paid_on: paidOn, paid: paidOn ? p.amount_cents / 100 : '', due_on: p.due_on || '', amount: p.amount_cents / 100, note: p.note || '' } });
+  await refreshLease(); loadBookings(); load();
+});
+function renderDocs(){
+  const el = $('#lDocs'), t = leaseData && leaseData.terms;
+  const has = t && t.lease_name, w = has && !/\.pdf$/i.test(t.lease_name);
+  el.innerHTML = (has ? `<div class="doc"><div class="ic ${w ? 'w' : ''}">${w ? 'DOC' : 'PDF'}</div><div><div class="nm">${esc(t.lease_name)}</div><div class="mt">${Math.max(1, Math.round(t.lease_size / 1024))} KB · stored privately, only you can open it</div></div>
+      <div class="btns"><button type="button" class="btn sm" id="lDl">Download</button><button type="button" class="btn sm" id="lRep">Replace</button><button type="button" class="btn sm danger" id="lDel">Delete</button></div></div>` : '')
+    + `<div class="drop" id="lDrop" ${has ? 'style="display:none"' : ''}><b>Upload lease agreement</b><br>Drag a PDF or Word file here, or click to choose · up to 4 MB<div id="lPick" style="margin-top:8px"></div></div>
+       <input type="file" id="lFile" accept=".pdf,.doc,.docx,application/pdf" hidden>`;
+  const fi = $('#lFile'), drop = $('#lDrop');
+  const take = async f => {
+    if (!f) return;
+    if (!leaseId || !(leaseData && leaseData.terms)){ $('#lPick').textContent = '📎 ' + f.name + ' — will upload when you save the lease'; pendingFile = f; return; }
+    try{ await api('lease/' + leaseId, { method: 'PUT', body: { name: f.name, data: await fileB64(f) } }); await refreshLease(); loadBookings(); }
+    catch(err){ $('#lMsg').textContent = err.message; }
+  };
+  drop.onclick = () => fi.click(); fi.onchange = () => take(fi.files[0]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); }; drop.ondragleave = () => drop.classList.remove('on');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); take(e.dataTransfer.files[0]); };
+  if (pendingFile) $('#lPick').textContent = '📎 ' + pendingFile.name + ' — will upload when you save the lease';
+  if ($('#lRep')) $('#lRep').onclick = () => fi.click();
+  if ($('#lDel')) $('#lDel').onclick = async () => { if (!confirm('Delete the stored lease agreement?')) return; await api('lease/' + leaseId, { method: 'DELETE' }); await refreshLease(); loadBookings(); };
+  if ($('#lDl')) $('#lDl').onclick = async () => {   // authenticated fetch -> blob: the lease has no public URL
+    const res = await fetch('/api/owner/lease/' + leaseId, { credentials: 'same-origin' });
+    if (!res.ok){ $('#lMsg').textContent = 'Could not open the lease.'; return; }
+    const url = URL.createObjectURL(await res.blob()), a = document.createElement('a'); a.href = url; a.download = t.lease_name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+}
+let pendingFile = null;
+const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
+async function refreshLease(){
+  leaseData = leaseId ? await api('terms/' + leaseId) : null; renderLedger(); renderDocs();
+}
+async function openLease(b){
+  leaseId = b ? b.id : null; leaseData = null; pendingFile = null; $('#lMsg').textContent = '';
+  lf.reset();
+  const v = b || { source: 'other', status: 'confirmed' };
+  $('#lTitle').textContent = b ? (b.guestName || 'Mid-term lease') : 'New mid-term lease';
+  $('#lSub').textContent = '11 Hillshire Dr, Cartersville' + (b ? ' · ' + nice(b.checkin) + (b.checkout === OPEN_END ? ' · month to month' : ' – ' + nice(b.checkout)) : '');
+  lf.source.value = v.source === 'direct' ? 'other' : v.source; lf.status.value = v.status;
+  lf.guestName.value = v.guestName || ''; lf.guestEmail.value = v.guestEmail || ''; lf.guests.value = v.guests || '';
+  lf.checkin.value = v.checkin || ''; lf.checkout.value = (v.checkout && v.checkout !== OPEN_END) ? v.checkout : ''; lf.notes.value = v.notes || '';
+  $('#lStatus').innerHTML = b ? (() => { const st = leaseStatus(b, midSum[b.id]); return `<span class="st ${st[0]}">${st[1]}</span>`; })() : '';
+  setBasisHelp(); renderLedger(); renderDocs(); ldlg.showModal();
+  if (b){
+    leaseData = await api('terms/' + b.id); const t = leaseData.terms;
+    if (t){
+      lf.lease_type.value = t.lease_type; lf.notice_days.value = t.notice_days ?? 30; lf.rent.value = (t.rent_cents / 100).toFixed(2); lf.basis.value = t.basis;
+      lf.deposit.value = t.deposit_cents ? (t.deposit_cents / 100).toFixed(2) : ''; lf.deposit_received_on.value = t.deposit_received_on || ''; lf.deposit_returned_on.value = t.deposit_returned_on || '';
+      lf.deposit_returned.value = t.deposit_returned_cents != null ? (t.deposit_returned_cents / 100).toFixed(2) : '';
+      lf.late_fee.value = t.late_fee_cents ? (t.late_fee_cents / 100).toFixed(2) : ''; lf.grace_days.value = t.grace_days; lf.utilities_included.checked = !!t.utilities_included;
+    }
+    setBasisHelp(); renderLedger(); renderDocs();
+  }
+}
+$('#lCancel').onclick = () => ldlg.close();
+lf.onsubmit = async e => {
+  e.preventDefault(); const f = Object.fromEntries(new FormData(lf)), msg = $('#lMsg'); msg.textContent = '';
+  const mtm = f.lease_type === 'month_to_month';
+  try{
+    if (!mtm && !f.checkout) throw new Error('A fixed-term lease needs a move-out date.');
+    if (!(Number(f.rent) > 0)) throw new Error('Monthly rent is required.');
+    const booking = { source: f.source, status: f.status, guestName: f.guestName, guestEmail: f.guestEmail, checkin: f.checkin,
+      checkout: f.checkout || OPEN_END, guests: f.guests, bookedAt: leaseId ? (bookingRows.find(b => b.id == leaseId) || {}).bookedAt?.slice(0, 10) || '' : today(),
+      gross: 0, tax: 0, fee: 0, notes: f.notes };   // gross is recalculated from the rent schedule; fee 0 so nothing is estimated
+    const saved = await api('bookings' + (leaseId ? '/' + leaseId : ''), { method: leaseId ? 'PUT' : 'POST', body: booking });
+    leaseId = leaseId || saved.id;
+    await api('terms/' + leaseId, { method: 'PUT', body: { lease_type: f.lease_type, notice_days: f.notice_days, rent: f.rent, occupants: f.guests, basis: f.basis,
+      deposit: f.deposit, deposit_received_on: f.deposit_received_on, deposit_returned_on: f.deposit_returned_on, deposit_returned: f.deposit_returned,
+      late_fee: f.late_fee, grace_days: f.grace_days, utilities_included: !!f.utilities_included } });
+    if (pendingFile){ await api('lease/' + leaseId, { method: 'PUT', body: { name: pendingFile.name, data: await fileB64(pendingFile) } }); pendingFile = null; }
+    await loadBookings(); load();
+    const b = bookingRows.find(x => x.id == leaseId); await refreshLease();
+    $('#lTitle').textContent = b.guestName || 'Mid-term lease'; msg.textContent = 'Saved ✓';
+    const st = leaseStatus(b, midSum[b.id]); $('#lStatus').innerHTML = `<span class="st ${st[0]}">${st[1]}</span>`;
+  }catch(err){ msg.textContent = err.message; }
+};
 $('#bookingCancel').onclick = () => dlg.close();
 bf.onsubmit = async e => {
   e.preventDefault();
@@ -815,7 +1057,7 @@ bf.onsubmit = async e => {
 };
 $('#bookingsTable').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
-  if (ed) openBooking(bookingRows.find(b => b.id == ed.dataset.edit));
+  if (ed){ const b = bookingRows.find(b => b.id == ed.dataset.edit); if (midSum[b.id]) openLease(b); else openBooking(b); }
   if (del && confirm('Delete this booking? Synced bookings will be re-imported on the next sync — mark them Cancelled instead if the stay was cancelled.')){
     await api('bookings/' + del.dataset.del, { method:'DELETE' }); loadBookings(); load();
   }
